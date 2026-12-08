@@ -1,7 +1,7 @@
 // ORBIT Canvas bridge — deployed as the Cloudflare Worker "orbit".
 // Set no secrets: the user's Canvas token is forwarded only in the Authorization header.
 // GET /api/v1/*     → read-only proxy to Eastside Prep's Canvas API.
-// POST /ai/estimate → Workers AI estimates how long assignments take (needs the "AI" binding).
+// POST /ai/estimate → Workers AI estimates how long assignments take and how hard they are (needs the "AI" binding).
 //                      Callers must send a valid Canvas token, so only real EPS accounts can use the AI quota.
 const CANVAS_ORIGIN = "https://eastsideprep.instructure.com";
 const ALLOWED_PATH = /^\/api\/v1\//;
@@ -22,7 +22,9 @@ const json = (body, status = 200) =>
 const SYSTEM = `You estimate how long school assignments take a typical student at Eastside Prep (a rigorous grades 6–12 school) to complete, working focused, from start to submission.
 Use everything given: title, course, instructions, submission type, points, and the assignment group (e.g. Homework, Tests, Projects).
 Guidelines: reading responses and short worksheets are often 15–45 min; problem sets 30–90; labs and lab reports 60–180; essays 120–360 depending on length; projects and presentations can be several hours, so estimate the remaining work as one total. Quizzes and tests taken in class need only review time (20–90). Discussion posts 15–40. If the instructions mention a page count, word count, number of problems, or a time limit, use it.
-Return minutes as a whole number between 5 and 1200, a confidence (low/medium/high), and a reason of at most 12 words that names the main driver of the estimate.`;
+Also rate DIFFICULTY from 1.0 to 10.0 (one decimal): how mentally demanding the work is for that student, separate from how long it takes. Consider concept complexity, how much independent thinking or synthesis it needs, how open-ended it is, and how unforgiving the grading is.
+Anchors: 1–2 = rote or completion-only (log a reading, fill a form); 3–4 = routine practice of familiar skills; 5–6 = typical homework that needs real understanding; 7–8 = demanding (multi-step problem sets, analytical essays, lab analysis, major quizzes); 9–10 = the hardest work of the term (unit tests, research papers, big projects, AP-level exams). A long but easy task can be low difficulty; a short proof can be high.
+Return minutes as a whole number between 5 and 1200, difficulty, a confidence (low/medium/high), and a reason of at most 12 words that names the main driver of both ratings.`;
 
 const SCHEMA = {
   type: "object",
@@ -34,10 +36,11 @@ const SCHEMA = {
         properties: {
           id: { type: "string" },
           minutes: { type: "integer" },
+          difficulty: { type: "number" },
           confidence: { type: "string", enum: ["low", "medium", "high"] },
           reason: { type: "string" }
         },
-        required: ["id", "minutes", "confidence", "reason"]
+        required: ["id", "minutes", "difficulty", "confidence", "reason"]
       }
     }
   },
@@ -85,7 +88,7 @@ async function estimate(request, env) {
   if (!items.length) return json({ estimates: [] });
   const messages = [
     { role: "system", content: SYSTEM },
-    { role: "user", content: "Estimate each assignment. Reply with JSON only.\n" + JSON.stringify(items) }
+    { role: "user", content: "Estimate time and rate difficulty for each assignment. Reply with JSON only.\n" + JSON.stringify(items) }
   ];
   let lastError = null;
   for (const model of MODELS) {
@@ -97,6 +100,7 @@ async function estimate(request, env) {
         .map(e => ({
           id: String(e.id),
           minutes: Math.max(5, Math.min(1200, Math.round(Number(e.minutes) || 0))),
+          difficulty: Number.isFinite(+e.difficulty) ? Math.max(1, Math.min(10, Math.round(+e.difficulty * 10) / 10)) : null,
           confidence: ["low", "medium", "high"].includes(e.confidence) ? e.confidence : "low",
           reason: String(e.reason || "").slice(0, 120)
         }))
