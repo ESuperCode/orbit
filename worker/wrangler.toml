@@ -2,5 +2,8 @@ name = "orbit"
 main = "orbit_canvas_worker.js"
 compatibility_date = "2026-10-20"
 
+[ai]
+binding = "AI"
+
 [observability]
 enabled = true
