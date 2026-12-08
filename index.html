@@ -9,6 +9,9 @@
 @property --rx{syntax:'<angle>';inherits:true;initial-value:0deg}
 @property --rz{syntax:'<angle>';inherits:true;initial-value:0deg}
 @property --z{syntax:'<length>';inherits:false;initial-value:0px}
+@property --zoom{syntax:'<number>';inherits:true;initial-value:1}
+@property --px{syntax:'<length>';inherits:false;initial-value:0px}
+@property --py{syntax:'<length>';inherits:false;initial-value:0px}
 :root{
   --bg:#06070b;--bg2:#0b0d13;
   --glass:rgba(14,16,23,.88);--glass2:rgba(25,28,39,.72);--glass3:rgba(255,255,255,.035);
@@ -161,13 +164,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .btn[aria-pressed="true"].toggle{background:#c8f86a18;border-color:#c8f86a66;color:var(--lime)}
 .matrix-stage{position:relative;height:clamp(420px,50vw,640px);margin:0 16px 8px;perspective:1600px;perspective-origin:50% 45%;touch-action:none;cursor:grab}
 .matrix-stage.dragging{cursor:grabbing}
-.matrix{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz));transition:--rx .7s var(--ease),--rz .7s var(--ease),transform .7s var(--ease),box-shadow .6s;border-radius:20px;border:1px solid var(--line2);background:
+.matrix{position:absolute;inset:0;transform-style:preserve-3d;transform:translate3d(var(--px),var(--py),0) scale(var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz));transition:--rx .7s var(--ease),--rz .7s var(--ease),--zoom .18s ease-out,--px .18s ease-out,--py .18s ease-out,transform .7s var(--ease),box-shadow .6s;border-radius:20px;border:1px solid var(--line2);background:
   linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/10% 10%,
   linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/10% 10%,
   #0a0c12}
-.matrix-stage.dragging .matrix{transition:--rx 0s,--rz 0s,transform .7s var(--ease)}.matrix-stage.tracking .matrix{transition:--rx .25s ease-out,--rz .25s ease-out,transform .7s var(--ease)}
+.matrix-stage.dragging .matrix{transition:--rx 0s,--rz 0s,--zoom 0s,--px 0s,--py 0s,transform .7s var(--ease)}.matrix-stage.tracking .matrix{transition:--rx .25s ease-out,--rz .25s ease-out,--zoom .18s ease-out,--px .18s ease-out,--py .18s ease-out,transform .7s var(--ease)}
 .matrix-stage,.matrix-stage *{user-select:none;-webkit-user-select:none}
-.matrix-stage.is-3d .matrix{transform:rotateX(var(--rx)) rotateZ(var(--rz)) scale(.84);box-shadow:0 60px 80px -40px #000,0 0 0 1px #c8f86a14,0 0 80px -20px #c8f86a22}
+.matrix-stage.is-3d .matrix{transform:translate3d(var(--px),var(--py),0) scale(calc(var(--zoom) * .84)) rotateX(var(--rx)) rotateZ(var(--rz));box-shadow:0 60px 80px -40px #000,0 0 0 1px #c8f86a14,0 0 80px -20px #c8f86a22}
 .quadrant{position:absolute;width:50%;height:50%;pointer-events:none}
 .quadrant.q-tl{left:0;top:0;background:radial-gradient(circle at 0 0,#fc28c92e,transparent 75%);border-top-left-radius:19px}
 .quadrant.q-tr{right:0;top:0;background:radial-gradient(circle at 100% 0,#c8f86a22,transparent 75%);border-top-right-radius:19px}
@@ -181,7 +184,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .zone-label.tl b{color:#ff8fe3}.zone-label.tr b{color:#dcfb9c}.zone-label.bl b{color:#8ff5ff}
 .axis-x{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font:500 9.5px var(--mono);color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 .axis-y{position:absolute;left:-22px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:500 9.5px var(--mono);color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-.point{position:absolute;--z:0px;--s:1;transform:translate(-50%,-50%) translateZ(var(--z)) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) scale(var(--s));display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.75);background:var(--cat);color:#0a0b10;width:32px;height:32px;border-radius:11px;box-shadow:0 8px 22px -4px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--cat) 45%,transparent);font:700 10.5px var(--mono);transition:left .45s var(--ease),top .45s var(--ease),opacity .25s,transform .25s var(--ease),--z .75s cubic-bezier(.3,1.5,.5,1);cursor:pointer;padding:0;transform-style:preserve-3d}
+.point{position:absolute;--z:0px;--s:1;transform:translate(-50%,-50%) translateZ(var(--z)) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) scale(calc(var(--s) * var(--chip,1)));display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.75);background:var(--cat);color:#0a0b10;width:32px;height:32px;border-radius:11px;box-shadow:0 8px 22px -4px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--cat) 45%,transparent);font:700 10.5px var(--mono);transition:left .45s var(--ease),top .45s var(--ease),opacity .25s,transform .25s var(--ease),--z .75s cubic-bezier(.3,1.5,.5,1);cursor:pointer;padding:0;transform-style:preserve-3d}
 .matrix-stage.is-3d .point{--z:var(--depth,0px)}
 .point:hover,.point:focus-visible{--s:1.2;z-index:30}
 .point.selected{outline:2px solid #fff;outline-offset:4px}
@@ -424,7 +427,7 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
  0%{transform:rotateX(0deg) rotateZ(0deg) scale(1);box-shadow:0 0 0 0 #0000}
  28%{transform:translateZ(300px) translateY(-14px) rotateX(-6deg) rotateZ(0deg) scale(1.02);box-shadow:0 80px 120px -30px #000,0 0 0 1px #2af1fe66,0 0 120px #2af1fe55}
  62%{transform:translateZ(90px) rotateX(calc(var(--rx) + 10deg)) rotateZ(calc(var(--rz) * 1.4)) scale(.9);box-shadow:0 80px 120px -30px #000,0 0 0 1px #fc28c955,0 0 120px #fc28c944}
- 100%{transform:rotateX(var(--rx)) rotateZ(var(--rz)) scale(.84)}}
+ 100%{transform:translate3d(0px,0px,0) scale(.84) rotateX(var(--rx)) rotateZ(var(--rz))}}
 @keyframes mapLand{0%{transform:translateZ(0) scale(.84)}45%{transform:translateZ(140px) scale(.96)}78%{transform:translateZ(-12px) scale(1.005)}100%{transform:translateZ(0) scale(1)}}
 @keyframes mapBloom{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25)}}
 .layout>.category-panel,.layout>.queue-panel,.topbar,.dock{transition:opacity .45s,filter .45s,transform .45s var(--ease)}
@@ -440,6 +443,18 @@ body.map-spotlight .matrix-panel{z-index:60}
 .pill-ai{border-color:#2af1fe55;color:#8ff5ff;background:#2af1fe12}
 .dur-row{display:flex;gap:8px}.dur-row input{flex:1}
 #taskAiNote:empty{display:none}#taskAiNote b{color:var(--text)}
+
+/* ---------- zoom & pan ---------- */
+.matrix-stage{border-radius:22px;outline:none}
+.matrix-stage:focus-visible{box-shadow:0 0 0 2px var(--lime)}
+.matrix-stage.zoomed{overflow:hidden;clip-path:inset(0 round 22px)}
+.matrix-stage.zoomed .zone-label,.matrix-stage.zoomed .axis-x,.matrix-stage.zoomed .axis-y{opacity:.75}
+.zoom-ctl{position:absolute;right:12px;bottom:12px;z-index:40;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:rgba(10,11,16,.86);border:1px solid var(--line2);box-shadow:0 10px 30px -10px #000c;transform:translateZ(0)}
+.zoom-ctl .btn.icon{width:30px;height:30px}
+.zoom-level{min-width:54px;border:0;background:transparent;font:600 11.5px var(--mono);color:var(--muted);padding:6px 4px;border-radius:8px}
+.zoom-level:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.matrix-stage.dragging{cursor:grabbing}
+.matrix-stage:not(.is-3d){cursor:grab}
 
 </style>
 </head>
@@ -511,7 +526,8 @@ body.map-spotlight .matrix-panel{z-index:60}
               <button class="btn small toggle" id="showLabelsBtn" aria-pressed="true">Labels on</button>
               <button class="btn small toggle" id="showDoneBtn" aria-pressed="false">Show completed</button>
             </div></div>
-          <div class="matrix-stage" id="matrixStage">
+          <div class="matrix-stage" id="matrixStage" tabindex="0" aria-label="Priority map. Scroll or press plus and minus to zoom, arrow keys to rotate, shift plus arrows to pan, 0 to reset.">
+            <div class="zoom-ctl" role="group" aria-label="Zoom"><button class="btn small icon ghost" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="zoom-level" id="zoomLevel" title="Reset view">100%</button><button class="btn small icon ghost" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
             <div class="matrix" id="matrix" aria-label="Importance and urgency task map">
               <div class="quadrant q-tl"></div><div class="quadrant q-tr"></div><div class="quadrant q-bl"></div><div class="quadrant q-br"></div>
               <div class="matrix-axis-v"></div><div class="matrix-axis-h"></div>
@@ -1054,44 +1070,77 @@ $('timerCollapse').addEventListener('click',()=>setDock(!$('dock').classList.con
 
 // ===================== 3D PRIORITY MAP =====================
 const MAP_KEY='orbit_map_view_v2';
-const CAM_HOME={rx:44,rz:-12};
-const cam={on:true,rx:CAM_HOME.rx,rz:CAM_HOME.rz,tx:0,ty:0};
-try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m){cam.on=m.on!==false;cam.rx=clamp(Number.isFinite(+m.rx)?+m.rx:CAM_HOME.rx,0,80);cam.rz=Number.isFinite(+m.rz)?+m.rz:CAM_HOME.rz}else if(innerWidth<760)cam.on=false}catch(e){}
+const CAM_HOME={rx:44,rz:-12};const ZOOM_MIN=.5,ZOOM_MAX=5;
+const cam={on:true,rx:CAM_HOME.rx,rz:CAM_HOME.rz,tx:0,ty:0,zoom:1,px:0,py:0};
+try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m){cam.on=m.on!==false;cam.rx=clamp(Number.isFinite(+m.rx)?+m.rx:CAM_HOME.rx,0,80);cam.rz=Number.isFinite(+m.rz)?+m.rz:CAM_HOME.rz;cam.zoom=clamp(+m.zoom||1,ZOOM_MIN,ZOOM_MAX);cam.px=+m.px||0;cam.py=+m.py||0}else if(innerWidth<760)cam.on=false}catch(e){}
 // Height = estimated time, on a log scale so a 40-hour task doesn't dwarf a 20-minute one.
-// 1m ≈ low, 1h ≈ mid, a full day ≈ top; anything longer is capped just above that.
 const DEPTH_REF_MIN=1440;
 function durationDepth(t,mini=false){const m=clamp(Number(t.duration)||30,1,100000);const k=Math.min(1.12,Math.log1p(m)/Math.log1p(DEPTH_REF_MIN));return Math.round((mini?4:12)+k*(mini?36:190))}
-function applyCam(){const st=$('matrixStage'),m=$('matrix');st.classList.toggle('is-3d',cam.on);
- const rx=cam.on?cam.rx+cam.ty:0,rz=cam.on?cam.rz+cam.tx:0;m.style.setProperty('--rx',rx.toFixed(2)+'deg');m.style.setProperty('--rz',rz.toFixed(2)+'deg');
- $('map3dBtn').setAttribute('aria-pressed',String(cam.on));$('map3dBtn').textContent=cam.on?'3D on':'3D off';$('mapResetBtn').classList.toggle('hidden',!cam.on);
- $('mapHint').innerHTML=cam.on?'Drag to spin · double-click to reset · <b>height = time needed</b> (15m · 1h · 8h · 1d+)':'Flat view · turn on 3D to see how long each task takes as height'}
-function saveCam(){try{localStorage.setItem(MAP_KEY,JSON.stringify({on:cam.on,rx:cam.rx,rz:cam.rz}))}catch(e){}}
-function setMap3d(on){if(on===cam.on)return;const st=$('matrixStage');cam.tx=cam.ty=0;
+function clampPan(){const st=$('matrixStage');const w=st.clientWidth,h=st.clientHeight;const lim=Math.max(0,cam.zoom-.4);cam.px=clamp(cam.px,-w*lim,w*lim);cam.py=clamp(cam.py,-h*lim,h*lim)}
+function applyCam(){const st=$('matrixStage'),m=$('matrix');st.classList.toggle('is-3d',cam.on);st.classList.toggle('zoomed',cam.zoom>1.02||Math.abs(cam.px)+Math.abs(cam.py)>2);
+ const rx=cam.on?cam.rx+cam.ty:0,rz=cam.on?cam.rz+cam.tx:0;
+ m.style.setProperty('--rx',rx.toFixed(2)+'deg');m.style.setProperty('--rz',rz.toFixed(2)+'deg');
+ m.style.setProperty('--zoom',cam.zoom.toFixed(4));m.style.setProperty('--px',cam.px.toFixed(1)+'px');m.style.setProperty('--py',cam.py.toFixed(1)+'px');
+ // chips grow a little as you zoom (so you can read them) but not as fast as the board (so they don't swamp it)
+ m.style.setProperty('--chip',Math.pow(cam.zoom,-.55).toFixed(4));
+ $('map3dBtn').setAttribute('aria-pressed',String(cam.on));$('map3dBtn').textContent=cam.on?'3D on':'3D off';
+ $('zoomLevel').textContent=Math.round(cam.zoom*100)+'%';$('zoomOut').disabled=cam.zoom<=ZOOM_MIN+.001;$('zoomIn').disabled=cam.zoom>=ZOOM_MAX-.001;
+ $('mapHint').innerHTML=cam.on?'<b>Scroll</b> to zoom · <b>drag</b> to spin · <b>right-drag</b> or <b>shift-drag</b> to pan · double-click to reset · height = time needed':'<b>Scroll</b> to zoom · <b>drag</b> to pan · double-click to reset · turn on 3D to see task length as height'}
+function saveCam(){try{localStorage.setItem(MAP_KEY,JSON.stringify({on:cam.on,rx:cam.rx,rz:cam.rz,zoom:cam.zoom,px:cam.px,py:cam.py}))}catch(e){}}
+// Zoom so the point under (clientX, clientY) stays put.
+function zoomAt(factor,clientX,clientY){const st=$('matrixStage');const r=st.getBoundingClientRect();
+ const cx=(clientX??r.left+r.width/2)-(r.left+r.width/2),cy=(clientY??r.top+r.height/2)-(r.top+r.height/2);
+ const z=clamp(cam.zoom*factor,ZOOM_MIN,ZOOM_MAX),k=z/cam.zoom;if(k===1)return;
+ cam.px=cx-(cx-cam.px)*k;cam.py=cy-(cy-cam.py)*k;cam.zoom=z;clampPan();applyCam();clearTimeout(zoomAt._s);zoomAt._s=setTimeout(saveCam,300)}
+function resetCam(){cam.rx=CAM_HOME.rx;cam.rz=CAM_HOME.rz;cam.tx=cam.ty=0;cam.zoom=1;cam.px=cam.py=0;applyCam();saveCam()}
+function setMap3d(on){if(on===cam.on)return;const st=$('matrixStage');cam.tx=cam.ty=0;cam.zoom=1;cam.px=cam.py=0;
  if(reduceMotion){cam.on=on;applyCam();saveCam();return}
  st.classList.remove('launching','landing');void st.offsetWidth;
  document.body.classList.add('map-spotlight');
- // stagger the tasks so they rise (or sink) one after another
  [...st.querySelectorAll('.point,.point-stem,.point-shadow')].forEach(n=>{const i=Number(n.dataset.i)||0;n.style.transitionDelay=(on?220+i*45:i*20)+'ms'});
  st.classList.add(on?'launching':'landing');cam.on=on;applyCam();saveCam();
  clearTimeout(setMap3d._t);setMap3d._t=setTimeout(()=>{st.classList.remove('launching','landing');document.body.classList.remove('map-spotlight');st.querySelectorAll('.point,.point-stem,.point-shadow').forEach(n=>n.style.transitionDelay='')},on?1500:900)}
 $('map3dBtn').addEventListener('click',()=>setMap3d(!cam.on));
-$('mapResetBtn').addEventListener('click',()=>{cam.rx=CAM_HOME.rx;cam.rz=CAM_HOME.rz;cam.tx=cam.ty=0;applyCam();saveCam()});
-(()=>{const st=$('matrixStage');let drag=null;
- const move=e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
+$('mapResetBtn').addEventListener('click',resetCam);
+$('zoomIn').addEventListener('click',()=>zoomAt(1.35));$('zoomOut').addEventListener('click',()=>zoomAt(1/1.35));$('zoomLevel').addEventListener('click',resetCam);
+(()=>{const st=$('matrixStage');const ptrs=new Map();let g=null; // g = current gesture
+ const isUi=t=>t.closest('.point,.zoom-ctl');
+ function begin(){const list=[...ptrs.values()];
+  if(list.length>=2){const [a,b]=list;g={mode:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,zoom:cam.zoom,px:cam.px,py:cam.py,rz:cam.rz,ang:Math.atan2(b.y-a.y,b.x-a.x)}}
+  else if(list.length===1){const p=list[0];g={mode:p.pan?'pan':'rotate',x:p.x,y:p.y,rx:cam.rx,rz:cam.rz,px:cam.px,py:cam.py}}
+  else g=null;st.classList.toggle('dragging',!!g)}
+ function move(e){const p=ptrs.get(e.pointerId);if(!p)return;e.preventDefault();p.x=e.clientX;p.y=e.clientY;if(!g)return;
+  if(g.mode==='pinch'){const [a,b]=[...ptrs.values()];if(!b)return;const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   cam.zoom=g.zoom;cam.px=g.px+(mx-g.mx);cam.py=g.py+(my-g.my);zoomAt(d/g.d,mx,my);
+   if(cam.on){cam.rz=g.rz-(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;applyCam()}return}
+  const dx=p.x-g.x,dy=p.y-g.y;
+  if(g.mode==='pan'){cam.px=g.px+dx;cam.py=g.py+dy;clampPan();applyCam();return}
   // Grab-the-board feel: drag right spins the near edge right; drag down tips the board toward you.
-  cam.rz=drag.rz-(e.clientX-drag.x)*.3;cam.rx=clamp(drag.rx-(e.clientY-drag.y)*.25,0,80);applyCam()};
- const end=e=>{if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.id))return;try{st.releasePointerCapture(drag.id)}catch(_){}drag=null;st.classList.remove('dragging');
-  applyCam();saveCam();
-  window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);window.removeEventListener('blur',end)};
- st.addEventListener('pointerdown',e=>{if(!cam.on||e.target.closest('.point')||(e.pointerType==='mouse'&&e.button!==0))return;
-  if(drag)end();e.preventDefault();cam.tx=cam.ty=0;drag={id:e.pointerId,x:e.clientX,y:e.clientY,rx:cam.rx,rz:cam.rz};st.classList.remove('tracking');st.classList.add('dragging');
-  try{st.setPointerCapture(e.pointerId)}catch(_){}
-  window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);window.addEventListener('blur',end)});
- st.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id)end()});
+  cam.rz=g.rz-dx*.3;cam.rx=clamp(g.rx-dy*.25,0,80);applyCam()}
+ function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);try{st.releasePointerCapture(e.pointerId)}catch(_){}
+  if(!ptrs.size){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);saveCam()}
+  begin()}
+ st.addEventListener('pointerdown',e=>{if(isUi(e.target))return;
+  const pan=!cam.on||e.button===2||e.button===1||e.shiftKey;if(e.pointerType==='mouse'&&![0,1,2].includes(e.button))return;
+  e.preventDefault();cam.tx=cam.ty=0;st.classList.remove('tracking');
+  if(!ptrs.size){window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,pan});try{st.setPointerCapture(e.pointerId)}catch(_){}begin()});
+ st.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))up(e)});
+ window.addEventListener('blur',()=>{[...ptrs.keys()].forEach(id=>up({pointerId:id}))});
+ st.addEventListener('contextmenu',e=>e.preventDefault());
  st.addEventListener('dragstart',e=>e.preventDefault());
- st.addEventListener('pointermove',e=>{if(!cam.on||drag||reduceMotion||e.pointerType!=='mouse')return;const r=st.getBoundingClientRect();cam.tx=-((e.clientX-r.left)/r.width-.5)*6;cam.ty=-((e.clientY-r.top)/r.height-.5)*5;st.classList.add('tracking');applyCam()});
- st.addEventListener('pointerleave',()=>{if(drag)return;cam.tx=cam.ty=0;st.classList.remove('tracking');applyCam()});
- st.addEventListener('dblclick',e=>{if(e.target.closest('.point'))return;$('mapResetBtn').click()});
+ st.addEventListener('wheel',e=>{e.preventDefault();
+  const unit=e.deltaMode===1?32:e.deltaMode===2?st.clientHeight:1;
+  if(e.ctrlKey){zoomAt(Math.exp(-e.deltaY*unit*.01),e.clientX,e.clientY);return}        // trackpad pinch
+  if(e.shiftKey&&!e.ctrlKey){cam.px-=(e.deltaY||e.deltaX)*unit;clampPan();applyCam();return}
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&e.deltaMode===0){cam.px-=e.deltaX;clampPan();applyCam();return} // trackpad sideways swipe pans
+  zoomAt(Math.exp(-e.deltaY*unit*.0018),e.clientX,e.clientY)},{passive:false});
+ st.addEventListener('pointermove',e=>{if(!cam.on||ptrs.size||reduceMotion||e.pointerType!=='mouse')return;const r=st.getBoundingClientRect();cam.tx=-((e.clientX-r.left)/r.width-.5)*6;cam.ty=-((e.clientY-r.top)/r.height-.5)*5;st.classList.add('tracking');applyCam()});
+ st.addEventListener('pointerleave',()=>{if(ptrs.size)return;cam.tx=cam.ty=0;st.classList.remove('tracking');applyCam()});
+ st.addEventListener('dblclick',e=>{if(isUi(e.target))return;resetCam()});
+ st.addEventListener('keydown',e=>{if(e.target!==st)return;const k=e.key;if(k==='+'||k==='='){zoomAt(1.25);e.preventDefault()}else if(k==='-'||k==='_'){zoomAt(.8);e.preventDefault()}else if(k==='0'){resetCam();e.preventDefault()}
+  else if(k.startsWith('Arrow')){const s=40;if(e.shiftKey||!cam.on){cam.px+=k==='ArrowLeft'?s:k==='ArrowRight'?-s:0;cam.py+=k==='ArrowUp'?s:k==='ArrowDown'?-s:0;clampPan()}else{cam.rz+=k==='ArrowLeft'?8:k==='ArrowRight'?-8:0;cam.rx=clamp(cam.rx+(k==='ArrowUp'?4:k==='ArrowDown'?-4:0),0,80)}applyCam();saveCam();e.preventDefault()}});
+ addEventListener('resize',()=>{clampPan();applyCam()});
 })();
 applyCam();
 
