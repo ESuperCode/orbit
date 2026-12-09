@@ -10,10 +10,11 @@ var r=Math.PI/180,d=new Date(),n=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate
 if(cw<-1)t='light';else if(cw<=1){var w=Math.acos(cw)/r/360,now=Date.now()/864e5+2440587.5;t=(now>=Jt-w&&now<Jt+w)?'light':'dark'}}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})();</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
-@property --rx{syntax:'<angle>';inherits:true;initial-value:0deg}
-@property --rz{syntax:'<angle>';inherits:true;initial-value:0deg}
+@property --rx{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --rz{syntax:'<angle>';inherits:false;initial-value:0deg}
 @property --z{syntax:'<length>';inherits:false;initial-value:0px}
-@property --zoom{syntax:'<number>';inherits:true;initial-value:1}
+@property --zoom{syntax:'<number>';inherits:false;initial-value:1}
+@property --s{syntax:'<number>';inherits:false;initial-value:1}
 @property --px{syntax:'<length>';inherits:false;initial-value:0px}
 @property --py{syntax:'<length>';inherits:false;initial-value:0px}
 :root{
@@ -172,13 +173,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .btn[aria-pressed="true"].toggle{background:#c8f86a18;border-color:#c8f86a66;color:var(--lime-text)}
 .matrix-stage{position:relative;height:clamp(420px,50vw,640px);margin:0 16px 8px;perspective:1600px;perspective-origin:50% 45%;touch-action:none;cursor:grab}
 .matrix-stage.dragging{cursor:grabbing}
-.matrix{position:absolute;inset:0;transform-style:preserve-3d;transform:translate3d(var(--px),var(--py),0) scale(var(--zoom)) rotateX(var(--rx)) rotateZ(var(--rz));transition:--rx .7s var(--ease),--rz .7s var(--ease),--zoom .18s ease-out,--px .18s ease-out,--py .18s ease-out,transform .7s var(--ease),box-shadow .6s;border-radius:20px;border:1px solid var(--line2);background:
+.matrix{position:absolute;inset:0;transform-style:preserve-3d;transform:translate3d(var(--px),var(--py),0) scale(var(--sc,1)) rotateX(var(--rx)) rotateZ(var(--rz));transition:box-shadow .6s;will-change:transform;border-radius:20px;border:1px solid var(--line2);background:
   linear-gradient(rgba(var(--ink),.04) 1px,transparent 1px) 0 0/10% 10%,
   linear-gradient(90deg,rgba(var(--ink),.04) 1px,transparent 1px) 0 0/10% 10%,
   var(--board)}
-.matrix-stage.dragging .matrix{transition:--rx 0s,--rz 0s,--zoom 0s,--px 0s,--py 0s,transform .7s var(--ease)}.matrix-stage.tracking .matrix{transition:--rx .25s ease-out,--rz .25s ease-out,--zoom .18s ease-out,--px .18s ease-out,--py .18s ease-out,transform .7s var(--ease)}
+
 .matrix-stage,.matrix-stage *{user-select:none;-webkit-user-select:none}
-.matrix-stage.is-3d .matrix{transform:translate3d(var(--px),var(--py),0) scale(calc(var(--zoom) * .84)) rotateX(var(--rx)) rotateZ(var(--rz));box-shadow:0 60px 80px -40px #000,0 0 0 1px #c8f86a14,0 0 80px -20px #c8f86a22}
+.matrix-stage.is-3d .matrix{box-shadow:0 60px 80px -40px #000,0 0 0 1px #c8f86a14,0 0 80px -20px #c8f86a22}
 .quadrant{position:absolute;width:50%;height:50%;pointer-events:none}
 .quadrant.q-tl{left:0;top:0;background:radial-gradient(circle at 0 0,#fc28c92e,transparent 75%);border-top-left-radius:19px}
 .quadrant.q-tr{right:0;top:0;background:radial-gradient(circle at 100% 0,#c8f86a22,transparent 75%);border-top-right-radius:19px}
@@ -192,7 +193,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .zone-label.tl b{color:var(--magenta-text)}.zone-label.tr b{color:var(--lime-text)}.zone-label.bl b{color:var(--cyan-text)}
 .axis-x{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font:500 9.5px var(--mono);color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;pointer-events:none}
 .axis-y{position:absolute;left:-22px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:500 9.5px var(--mono);color:var(--dim);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;pointer-events:none}
-.point{position:absolute;--z:0px;--s:1;transform:translate(-50%,-50%) translateZ(var(--z)) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx))) scale(calc(var(--s) * var(--chip,1)));display:grid;place-items:center;border:1.5px solid rgba(var(--ink),.75);background:var(--cat);color:#0a0b10;width:32px;height:32px;border-radius:11px;box-shadow:0 8px 22px -4px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--cat) 45%,transparent);font:700 10.5px var(--mono);transition:left .45s var(--ease),top .45s var(--ease),opacity .25s,transform .25s var(--ease),--z .75s cubic-bezier(.3,1.5,.5,1);cursor:pointer;padding:0;transform-style:preserve-3d}
+.point{position:absolute;--z:0px;--s:1;transform:translate(-50%,-50%) translateZ(var(--z)) rotateZ(calc(-1 * var(--brz,0deg))) rotateX(calc(-1 * var(--brx,0deg))) scale(calc(var(--s) * var(--chip,1)));display:grid;place-items:center;border:1.5px solid rgba(var(--ink),.75);background:var(--cat);color:#0a0b10;width:32px;height:32px;border-radius:11px;box-shadow:0 6px 16px -4px rgba(0,0,0,.7);font:700 10.5px var(--mono);transition:left .45s var(--ease),top .45s var(--ease),opacity .25s,--z .75s cubic-bezier(.3,1.5,.5,1),--s .18s var(--ease);cursor:pointer;padding:0;transform-style:preserve-3d}
 .matrix-stage.is-3d .point{--z:var(--depth,0px)}
 .point:hover,.point:focus-visible{--s:1.2;z-index:30}
 .point.selected{outline:2px solid #fff;outline-offset:4px}
@@ -537,6 +538,37 @@ html[data-theme=light] .upnext-sub{filter:none}
 html[data-motion=reduced] .breath-word.swap{animation:none!important}
 @media(max-width:420px){.breath2,.breath2 canvas{width:260px;height:260px}}
 
+/* ---------- map performance ---------- */
+.matrix-floor{position:absolute;inset:0;pointer-events:none;border-radius:20px}
+
+/* stems are drawn by each chip itself (one 3D element per task instead of two). In the chip's camera-facing frame the
+   line down to the floor has length depth × sin(tilt); dividing by the chip's own scale keeps it reaching the floor. */
+.point:not(.mini)::after{content:"";--z:inherit;--s:inherit;position:absolute;left:50%;top:50%;z-index:-1;width:2px;transform:translateX(-50%);transform-origin:50% 0;pointer-events:none;
+  height:max(0px,calc(var(--z) * sin(var(--brx,0deg)) / (var(--s) * var(--chip,1))));
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--cat) 85%,transparent),color-mix(in srgb,var(--cat) 10%,transparent))}
+.matrix-stage:not(.is-3d) .point::after{display:none}
+
+/* ---------- queue search, find-in-queue, routines in queue ---------- */
+.queue-search{position:relative;margin:0 14px 10px;display:flex;align-items:center}
+.queue-search>svg{position:absolute;left:11px;width:15px;height:15px;color:var(--muted);pointer-events:none}
+.queue-search input{width:100%;padding:10px 64px 10px 34px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--sink),.35);color:var(--text);font-size:13px}
+.queue-search input::-webkit-search-cancel-button{display:none}
+.queue-search input:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px #c8f86a22}
+.queue-search kbd{position:absolute;right:10px;font:600 10px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:2px 6px;pointer-events:none}
+.queue-search input:focus~kbd,.queue-search input:not(:placeholder-shown)~kbd{display:none}
+.queue-search #queueSearchClear{position:absolute;right:5px}
+.queue-section{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 6px;font:600 10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.queue-section span{letter-spacing:.4px;text-transform:none;color:var(--dim)}
+.routine-glyph{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px dashed var(--muted);font-size:10px;margin-right:2px;vertical-align:1px}
+.taskrow.flash{animation:rowFlash 1.6s var(--ease)}
+@keyframes rowFlash{0%{background:color-mix(in srgb,var(--lime) 30%,transparent);box-shadow:0 0 0 2px var(--lime) inset}70%{background:color-mix(in srgb,var(--lime) 10%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--lime) 50%,transparent) inset}100%{background:transparent;box-shadow:none}}
+html[data-theme=light] .taskrow.flash{animation-name:rowFlashLight}
+@keyframes rowFlashLight{0%{background:#8ccf0030;box-shadow:0 0 0 2px #6aa000 inset}100%{background:transparent;box-shadow:none}}
+.point.search-miss{opacity:.14!important}
+.point.search-miss .point-label,.point.search-miss::after{display:none}
+.point.upcoming{opacity:.7}
+.taskrow{cursor:default}
+
 </style>
 </head>
 <body>
@@ -613,7 +645,7 @@ html[data-motion=reduced] .breath-word.swap{animation:none!important}
             <div class="zoom-ctl" role="group" aria-label="Zoom"><button class="btn small icon ghost" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button class="zoom-level" id="zoomLevel" title="Reset view">100%</button><button class="btn small icon ghost" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
             <div class="matrix" id="matrix" aria-label="Difficulty and due-date task map">
               <div class="quadrant q-tl"></div><div class="quadrant q-tr"></div><div class="quadrant q-bl"></div><div class="quadrant q-br"></div>
-              <div class="matrix-axis-v"></div><div class="matrix-axis-h"></div>
+              <div class="matrix-axis-v"></div><div class="matrix-axis-h"></div><div class="matrix-floor" id="matrixFloor"></div>
               <div class="zone-label tl"><b>Start now</b>Hard · due soon</div><div class="zone-label tr"><b>Chip away</b>Hard · due later</div><div class="zone-label bl"><b>Quick wins</b>Easy · due soon</div><div class="zone-label br"><b>Whenever</b>Easy · due later</div>
               <div class="axis-x">Due sooner ← → more time</div><div class="axis-y">Easier ← difficulty → harder</div>
             </div>
@@ -622,6 +654,7 @@ html[data-motion=reduced] .breath-word.swap{animation:none!important}
         </section>
         <aside class="panel queue-panel">
           <div class="panelhead"><div><div class="paneltitle" id="queueTitle">Task queue</div><div class="paneldesc" id="queueDesc"></div></div><span class="cat-count" id="queueCount">00</span></div>
+          <div class="queue-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="queueSearch" type="search" placeholder="Search tasks and routines" aria-label="Search tasks and routines" autocomplete="off" spellcheck="false"><kbd>/</kbd><button class="btn small icon ghost hidden" id="queueSearchClear" aria-label="Clear search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
           <div class="queue-tools"><select id="sortSelect" aria-label="Sort tasks"><option value="priority">Priority first</option><option value="deadline">Due soonest</option><option value="difficulty">Hardest first</option><option value="name">Name A–Z</option><option value="duration">Shortest first</option></select><select id="statusSelect" aria-label="Task status"><option value="open">Open</option><option value="all">All status</option><option value="done">Completed</option></select></div>
           <div class="task-list" id="taskList"></div>
         </aside>
@@ -725,8 +758,8 @@ function isCanvasTask(t){return !!(t&& (t.canvasId || t.category===canvasFolderN
 function categoryMatches(t,category=activeCategory){if(category==='all')return true;if(category==='canvas:all')return isCanvasTask(t);return t.category===category}
 function visibleTasks(){const status=$('statusSelect').value;return tasks.filter(t=>(status==='all'||(status==='done'?t.done:!t.done))&&(!hideCanvasTasks||categoryMatches(t,'canvas:all')||!isCanvasTask(t)))}
 function renderCategories(){const list=$('categoryList');const counts=new Map(categories.map(c=>[c.name,tasks.filter(t=>!t.done&&t.category===c.name).length]));const folder=categories.find(c=>c.canvasFolder);const regular=categories.filter(c=>!c.canvasFolder&&!c.canvasSubcategory);const canvasSubs=categories.filter(c=>c.canvasSubcategory);const row=(name,color,count,active,indent=false)=>`<button class="cat-item ${active?'active':''}" data-category="${esc(name)}" title="Focus ${esc(name==='canvas:all'?'all Canvas assignments':name)}" style="${indent?'padding-left:25px;':''}"><span class="cat-dot" style="--cat:${color};background:${color}"></span><span class="cat-name">${esc(name==='canvas:all'?'Canvas':name==='all'?'All tasks':name)}</span><span class="cat-count">${count}</span></button>`;let html=row('all','#c5d0e1',tasks.filter(t=>!t.done).length,activeCategory==='all');html+=regular.map(c=>row(c.name,c.color,counts.get(c.name)||0,activeCategory===c.name)).join('');if(folder){html+=row('canvas:all',folder.color,tasks.filter(t=>!t.done&&isCanvasTask(t)).length,activeCategory==='canvas:all');html+=canvasSubs.map(c=>row(c.name,c.color,counts.get(c.name)||0,activeCategory===c.name,true)).join('')}else html+=categories.filter(c=>c.canvasSubcategory).map(c=>row(c.name,c.color,counts.get(c.name)||0,activeCategory===c.name,true)).join('');list.innerHTML=html;list.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{activeCategory=b.dataset.category;render()}));$('legend').innerHTML=categories.filter(c=>!c.canvasFolder).map(c=>`<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join('');const sel=$('taskCategory');const old=sel.value;sel.innerHTML=categories.filter(c=>!c.canvasFolder).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(categories.some(c=>c.name===old))sel.value=old;}
-function renderMatrix(){const el=$('matrix');el.querySelectorAll('.point,.point-stem,.point-shadow,.routine-point').forEach(n=>n.remove());const list=tasks.filter(t=>(showDone||!t.done)&&(!hideCanvasTasks||activeCategory===canvasFolderName()||!isCanvasTask(t)));const focus=activeCategory!=='all';const focusLabel=activeCategory==='canvas:all'?'Canvas':activeCategory;$('matrixTitle').textContent=focus?`${focusLabel} focus`:'Priority map';$('matrixDesc').textContent=focus?'Selected category is in focus; other tasks are reduced to quiet dots.':'';$('mapHint').textContent=focus?'Focused tasks are labeled; the other categories remain visible as quiet dots.':'';list.forEach((t,i)=>{const p=pointPosition(t);const mini=focus&&!categoryMatches(t,activeCategory);const dot=document.createElement('button');dot.type='button';dot.className='point'+(mini?' mini':'')+(t.done?' done':'')+(selectedId===t.id?' selected':'');dot.style.left=p.x+'%';dot.style.top=p.y+'%';dot.style.setProperty('--cat',catColor(t.category));const depth=durationDepth(t,mini);dot.style.setProperty('--depth',depth+'px');dot.dataset.i=i;if(!mini){for(const cls of ['point-shadow','point-stem']){const n=document.createElement('span');n.className=cls;n.style.left=p.x+'%';n.style.top=p.y+'%';n.style.setProperty('--depth',depth+'px');n.style.setProperty('--cat',catColor(t.category));n.dataset.i=i;el.appendChild(n)}}dot.setAttribute('aria-label',`${t.name}, difficulty ${Number(t.difficulty).toFixed(1)}, ${hoursLeft(t)===null?'no deadline':hoursLeft(t)<0?'overdue':Math.round(hoursLeft(t))+' hours left'}`);dot.title=`${t.name} · ${t.duration||30} min · ${Number(t.difficulty).toFixed(1)}/10 difficulty · ${hoursLeft(t)===null?'No deadline':hoursLeft(t)<0?'Overdue':Math.round(hoursLeft(t))+' hours left'}`;if(!mini){dot.textContent=t.done?'✓':String(i+1).padStart(2,'0');if(showLabels){const label=document.createElement('span');label.className='point-label';label.textContent=t.name;dot.appendChild(label)}}dot.addEventListener('click',()=>{selectedId=t.id;if(mini){activeCategory=t.category;render();}else{render();openTask(t.id)}});el.appendChild(dot)});renderRoutinePoints(el,focus,list.length);$('showLabelsBtn').innerHTML=(showLabels?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Labels on':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Labels off');$('showDoneBtn').setAttribute('aria-pressed',String(showDone));$('showLabelsBtn').setAttribute('aria-pressed',String(showLabels));}
-function renderList(){let list=visibleTasks();if(activeCategory!=='all')list=list.filter(t=>categoryMatches(t,activeCategory));list=taskSort(list);const focusLabel=activeCategory==='canvas:all'?'Canvas':activeCategory;$('queueTitle').textContent=activeCategory==='all'?'Task queue':`${focusLabel} tasks`;$('queueDesc').textContent=activeCategory==='all'?'':'Only this category is shown in the queue.';$('queueCount').textContent=String(list.length).padStart(2,'0');const host=$('taskList');if(!list.length){host.innerHTML='<div class="empty">No tasks here yet.<br>Add a task or choose another category.</div>';return}host.innerHTML=list.map((t,i)=>`<div class="taskrow ${t.done?'done':''} ${selectedId===t.id?'selected':''}" data-row="${t.id}"><button class="complete-btn" data-complete="${t.id}" aria-label="${t.done?'Mark incomplete':'Mark complete'}: ${esc(t.name)}" aria-pressed="${t.done}">${t.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':''}</button><div><div class="taskname">${esc(t.name)}</div><div class="taskmeta"><span class="pill" style="border-color:${catColor(t.category)}66;color:${catColor(t.category)}">${esc(t.category)}</span><span class="pill${t.difficultySource==='ai'?' pill-ai':''}" title="Difficulty${t.difficultySource==='ai'?' (AI rating)':''}">${t.difficultySource==='ai'?'✨ ':''}${Number(t.difficulty).toFixed(1)} diff.</span>${durationPill(t)}${Number(t.timeSpentSeconds)>0?`<span class="pill">Focused ${formatSpent(t.timeSpentSeconds)}</span>`:''}<span class="pill">${deadlineLabel(t)}</span>${t.canvasId?`<span class="pill" title="Canvas submission status">Canvas: ${esc(String(t.canvasSubmissionStatus||'unknown').replaceAll('_',' '))}</span>`:''}</div></div><div class="task-actions"><button class="btn small" data-edit="${t.id}" title="Edit task" aria-label="Edit ${esc(t.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button></div></div>`).join('');host.querySelectorAll('[data-row]').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('[data-complete]')||e.target.closest('[data-edit]'))return;selectedId=Number(row.dataset.row);render();}));host.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const t=tasks.find(x=>x.id===Number(b.dataset.complete));if(!t)return;t.done=!t.done;selectedId=t.id;if(t.done)burstAt(b);save();render();toast(t.done?'Task completed. Nice work.':'Task marked open.')}));host.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openTask(Number(b.dataset.edit))}));}
+function renderMatrix(){const el=$('matrix');el.querySelectorAll('.point,.point-stem,.point-shadow,.routine-point').forEach(n=>n.remove());const list=tasks.filter(t=>(showDone||!t.done)&&(!hideCanvasTasks||activeCategory===canvasFolderName()||!isCanvasTask(t)));const focus=activeCategory!=='all';const focusLabel=activeCategory==='canvas:all'?'Canvas':activeCategory;$('matrixTitle').textContent=focus?`${focusLabel} focus`:'Priority map';$('matrixDesc').textContent=focus?'Selected category is in focus; other tasks are reduced to quiet dots.':'';if(focus)$('mapHint').textContent='Focused tasks are labeled; other categories are quiet dots. Click a task to find it in the queue, right-click to edit.';else{uiCache='';updateCamUI()}list.forEach((t,i)=>{const p=pointPosition(t);const mini=focus&&!categoryMatches(t,activeCategory);const dot=document.createElement('button');dot.type='button';dot.className='point'+(mini?' mini':'')+(t.done?' done':'')+(selectedId===t.id?' selected':'');dot.style.left=p.x+'%';dot.style.top=p.y+'%';dot.style.setProperty('--cat',catColor(t.category));const depth=durationDepth(t,mini);dot.style.setProperty('--depth',depth+'px');dot.dataset.i=i;if(!mini){for(const cls of ['point-shadow']){const n=document.createElement('span');n.className=cls;n.style.left=p.x+'%';n.style.top=p.y+'%';n.style.setProperty('--depth',depth+'px');n.style.setProperty('--cat',catColor(t.category));n.dataset.i=i;(cls==='point-shadow'?$('matrixFloor'):el).appendChild(n)}}dot.setAttribute('aria-label',`${t.name}, difficulty ${Number(t.difficulty).toFixed(1)}, ${hoursLeft(t)===null?'no deadline':hoursLeft(t)<0?'overdue':Math.round(hoursLeft(t))+' hours left'}`);dot.title=`${t.name} · ${t.duration||30} min · ${Number(t.difficulty).toFixed(1)}/10 difficulty · ${hoursLeft(t)===null?'No deadline':hoursLeft(t)<0?'Overdue':Math.round(hoursLeft(t))+' hours left'}`;if(!mini){dot.textContent=t.done?'✓':String(i+1).padStart(2,'0');if(showLabels){const label=document.createElement('span');label.className='point-label';label.textContent=t.name;dot.appendChild(label)}}dot.addEventListener('click',()=>revealInQueue(t.id));dot.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();openTask(t.id)});if(queueQuery&&!taskMatchesQuery(t))dot.classList.add('search-miss');dot.title+='\nClick: find in queue · Right-click: edit';el.appendChild(dot)});renderRoutinePoints(el,focus,list.length);$('showLabelsBtn').innerHTML=(showLabels?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Labels on':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Labels off');$('showDoneBtn').setAttribute('aria-pressed',String(showDone));$('showLabelsBtn').setAttribute('aria-pressed',String(showLabels));}
+function renderList(){let list=visibleTasks();if(activeCategory!=='all')list=list.filter(t=>categoryMatches(t,activeCategory));if(queueQuery)list=list.filter(taskMatchesQuery);const routineRowsHtml=queueRoutineRows();list=taskSort(list);const focusLabel=activeCategory==='canvas:all'?'Canvas':activeCategory;$('queueTitle').textContent=activeCategory==='all'?'Task queue':`${focusLabel} tasks`;$('queueDesc').textContent=queueQuery?`${list.length} task${list.length===1?'':'s'} match “${queueQuery}”`:(activeCategory==='all'?'':'Only this category is shown in the queue.');$('queueCount').textContent=String(list.length).padStart(2,'0');const host=$('taskList');if(!list.length&&!routineRowsHtml){host.innerHTML=queueQuery?`<div class="empty">No tasks match “${esc(queueQuery)}”.<br><button class="btn small" style="margin-top:10px" data-clear-search>Clear search</button></div>`:'<div class="empty">No tasks here yet.<br>Add a task or choose another category.</div>';return}host.innerHTML=routineRowsHtml+(list.length?'':`<div class="empty" style="padding:14px">${queueQuery?'No tasks match.':'No tasks here.'}</div>`)+list.map((t,i)=>`<div class="taskrow ${t.done?'done':''} ${selectedId===t.id?'selected':''}" data-row="${t.id}"><button class="complete-btn" data-complete="${t.id}" aria-label="${t.done?'Mark incomplete':'Mark complete'}: ${esc(t.name)}" aria-pressed="${t.done}">${t.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':''}</button><div><div class="taskname">${esc(t.name)}</div><div class="taskmeta"><span class="pill" style="border-color:${catColor(t.category)}66;color:${catColor(t.category)}">${esc(t.category)}</span><span class="pill${t.difficultySource==='ai'?' pill-ai':''}" title="Difficulty${t.difficultySource==='ai'?' (AI rating)':''}">${t.difficultySource==='ai'?'✨ ':''}${Number(t.difficulty).toFixed(1)} diff.</span>${durationPill(t)}${Number(t.timeSpentSeconds)>0?`<span class="pill">Focused ${formatSpent(t.timeSpentSeconds)}</span>`:''}<span class="pill">${deadlineLabel(t)}</span>${t.canvasId?`<span class="pill" title="Canvas submission status">Canvas: ${esc(String(t.canvasSubmissionStatus||'unknown').replaceAll('_',' '))}</span>`:''}</div></div><div class="task-actions"><button class="btn small" data-edit="${t.id}" title="Edit task" aria-label="Edit ${esc(t.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button></div></div>`).join('');host.querySelectorAll('[data-row]').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('[data-complete]')||e.target.closest('[data-edit]'))return;selectedId=Number(row.dataset.row);render();}));host.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const t=tasks.find(x=>x.id===Number(b.dataset.complete));if(!t)return;t.done=!t.done;selectedId=t.id;if(t.done)burstAt(b);save();render();toast(t.done?'Task completed. Nice work.':'Task marked open.')}));host.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openTask(Number(b.dataset.edit))}));}
 function deadlineLabel(t){const h=hoursLeft(t);if(h===null)return'No deadline';if(h<0)return'Overdue';if(h<24)return`Due in ${Math.max(1,Math.round(h))}h`;if(h<24*7)return`Due in ${Math.round(h/24)}d`;return new Date(t.deadline).toLocaleDateString(undefined,{month:'short',day:'numeric',year:new Date(t.deadline).getFullYear()!==new Date().getFullYear()?'numeric':undefined})}
 function renderStats(){const open=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done),mins=open.reduce((s,t)=>s+(Number(t.duration)||0),0);$('statOpen').textContent=open.length;$('statUrgent').textContent=open.filter(isUrgent).length;$('statTime').textContent=mins>=60?`${Math.round(mins/60*10)/10}h`:`${mins}m`;$('statRate').textContent=(tasks.length?Math.round(done.length/tasks.length*100):0)+'%'}
 function localDateKey(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`}
@@ -735,7 +768,7 @@ function routineCompletionKey(routine,date=new Date()){const key=localDateKey(da
 function scheduledOn(routine,date=new Date()){const key=localDateKey(date);if(key<routine.startDate)return false;const start=new Date(routine.startDate+'T12:00:00');const day=new Date(key+'T12:00:00');if(routine.frequency==='daily'||routine.frequency==='weekly')return true;if(routine.frequency==='monthly'){const last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();return date.getDate()===Math.min(routine.monthDay,last)}const diff=Math.floor((day-start)/86400000);return diff>=0&&diff%routine.interval===0}
 function routineScheduleLabel(r){if(r.frequency==='daily')return'Every day';if(r.frequency==='weekly')return'Weekly · resets Sunday';if(r.frequency==='monthly')return`Monthly · day ${r.monthDay} (or month-end)`;return`Every ${r.interval} days`}
 function nextRoutineDate(r){const d=new Date();d.setHours(12,0,0,0);for(let i=0;i<370;i++){const test=new Date(d);test.setDate(d.getDate()+i);if(scheduledOn(r,test))return test}return null}
-function renderRecurring(){const host=$('recurringList');if(!host)return;const today=new Date();const scheduled=recurringTasks.filter(r=>scheduledOn(r,today));const complete=scheduled.filter(r=>!!r.completedDates?.[routineCompletionKey(r,today)]).length;$('recurringSummary').textContent=recurringTasks.length?`${complete} of ${scheduled.length} scheduled today complete · ${recurringTasks.length} routine${recurringTasks.length===1?'':'s'} total`:'';if(!recurringTasks.length){host.innerHTML='<div class="empty">No recurring routines yet.<br>Add a daily habit, weekly routine, or monthly reminder.</div>';return}host.innerHTML=recurringTasks.map(r=>{const due=scheduledOn(r,today),completionKey=routineCompletionKey(r,today),done=due&&!!r.completedDates?.[completionKey],next=due?(r.frequency==='weekly'?'Resets Sunday':'Scheduled today'):`Next: ${nextRoutineDate(r)?.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})||'not scheduled'}`;return `<article class="recurring-card ${done?'completed':''} ${!due?'not-today':''}"><button class="complete-btn" data-routine-complete="${esc(r.id)}" aria-label="${done?'Mark incomplete':'Mark complete'}: ${esc(r.name)}" aria-pressed="${done}" ${due?'':'disabled'}>${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':''}</button><div class="recurring-card-main"><div class="recurring-name">${esc(r.name)}</div><div class="recurring-meta"><span class="pill" style="border-color:${catColor(r.category)}66;color:${catColor(r.category)}">${esc(r.category)}</span><span class="pill">${esc(routineScheduleLabel(r))}</span><span class="pill">${r.duration}m</span>${Number(r.timeSpentSeconds)>0?`<span class="pill">Focused ${formatSpent(r.timeSpentSeconds)}</span>`:''}<span>${next}</span></div></div><div class="recurring-actions"><button class="btn small" data-edit-recurring="${esc(r.id)}" title="Edit routine" aria-label="Edit ${esc(r.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button></div></article>`}).join('');host.querySelectorAll('[data-routine-complete]').forEach(b=>b.addEventListener('click',()=>{const r=recurringTasks.find(x=>x.id===b.dataset.routineComplete);if(!r||!scheduledOn(r,new Date()))return;const key=routineCompletionKey(r,new Date());r.completedDates=r.completedDates||{};if(r.completedDates[key])delete r.completedDates[key];else r.completedDates[key]=true;if(r.completedDates[key])burstAt(b);save();renderRecurring();toast(r.completedDates[key]?(r.frequency==='weekly'?'Routine completed for this week.':'Routine completed for today.'):'Routine marked incomplete.')}));host.querySelectorAll('[data-edit-recurring]').forEach(b=>b.addEventListener('click',()=>openRecurring(b.dataset.editRecurring)))}
+function renderRecurring(){const host=$('recurringList');if(!host)return;const today=new Date();const scheduled=recurringTasks.filter(r=>scheduledOn(r,today));const complete=scheduled.filter(r=>!!r.completedDates?.[routineCompletionKey(r,today)]).length;$('recurringSummary').textContent=recurringTasks.length?`${complete} of ${scheduled.length} scheduled today complete · ${recurringTasks.length} routine${recurringTasks.length===1?'':'s'} total`:'';if(!recurringTasks.length){host.innerHTML='<div class="empty">No recurring routines yet.<br>Add a daily habit, weekly routine, or monthly reminder.</div>';return}host.innerHTML=recurringTasks.map(r=>{const due=scheduledOn(r,today),completionKey=routineCompletionKey(r,today),done=due&&!!r.completedDates?.[completionKey],next=due?(r.frequency==='weekly'?'Resets Sunday':'Scheduled today'):`Next: ${nextRoutineDate(r)?.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})||'not scheduled'}`;return `<article class="recurring-card ${done?'completed':''} ${!due?'not-today':''}"><button class="complete-btn" data-routine-complete="${esc(r.id)}" aria-label="${done?'Mark incomplete':'Mark complete'}: ${esc(r.name)}" aria-pressed="${done}" ${due?'':'disabled'}>${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':''}</button><div class="recurring-card-main"><div class="recurring-name">${esc(r.name)}</div><div class="recurring-meta"><span class="pill" style="border-color:${catColor(r.category)}66;color:${catColor(r.category)}">${esc(r.category)}</span><span class="pill">${esc(routineScheduleLabel(r))}</span><span class="pill">${r.duration}m</span>${Number(r.timeSpentSeconds)>0?`<span class="pill">Focused ${formatSpent(r.timeSpentSeconds)}</span>`:''}<span>${next}</span></div></div><div class="recurring-actions"><button class="btn small" data-edit-recurring="${esc(r.id)}" title="Edit routine" aria-label="Edit ${esc(r.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button></div></article>`}).join('');host.querySelectorAll('[data-routine-complete]').forEach(b=>b.addEventListener('click',()=>{const r=recurringTasks.find(x=>x.id===b.dataset.routineComplete);if(!r||!scheduledOn(r,new Date()))return;const key=routineCompletionKey(r,new Date());r.completedDates=r.completedDates||{};if(r.completedDates[key])delete r.completedDates[key];else r.completedDates[key]=true;if(r.completedDates[key])burstAt(b);save();render();toast(r.completedDates[key]?(r.frequency==='weekly'?'Routine completed for this week.':'Routine completed for today.'):'Routine marked incomplete.')}));host.querySelectorAll('[data-edit-recurring]').forEach(b=>b.addEventListener('click',()=>openRecurring(b.dataset.editRecurring)))}
 function render(){renderCategories();renderMatrix();renderList();renderStats();renderRecurring();renderTimerTaskOptions();renderStreaks();renderCheckin();renderUpNext();renderHeader();if($('streakDetailBackdrop').classList.contains('open'))renderStreakDetail();save()}
 function setDeadlineMode(mode){deadlineMode=mode;document.querySelectorAll('[data-deadline-mode]').forEach(b=>b.classList.toggle('active',b.dataset.deadlineMode===mode));$('relativeField').classList.toggle('hidden',mode!=='relative');$('relativeUnitField').classList.toggle('hidden',mode!=='relative');$('dateField').classList.toggle('hidden',mode!=='date')}
 function openTask(id=null){editingId=id;const t=id===null?null:tasks.find(x=>x.id===id);$('taskModalTitle').textContent=t?'Edit task':'New task';$('saveTaskBtn').textContent=t?'Save changes':'Save task';$('deleteTaskBtn').classList.toggle('hidden',!t);$('taskName').value=t?.name||'';$('taskCategory').value=t?.category||((activeCategory!=='all'&&categories.some(c=>c.name===activeCategory))?activeCategory:categories[0].name);$('taskDuration').value=t?.duration||30;renderTaskAiNote(t);$('taskDifficulty').value=String(t?.difficulty??7);$('difficultyValue').textContent=Number($('taskDifficulty').value).toFixed(1);$('taskNotes').value=t?.notes||'';const h=t?hoursLeft(t):72;if(t&&t.deadline){deadlineMode='date';$('dueDate').value=toLocalInput(t.deadline)}else{deadlineMode='relative';let amount=3,unit='days';if(t&&h!==null){if(Math.abs(h)<48){amount=Math.max(.1,Math.round(Math.abs(h)*10)/10);unit='hours'}else if(Math.abs(h)<24*14){amount=Math.max(.1,Math.round(Math.abs(h)/24*10)/10);unit='days'}else if(Math.abs(h)<24*90){amount=Math.max(.1,Math.round(Math.abs(h)/(24*7)*10)/10);unit='weeks'}else if(Math.abs(h)<24*365){amount=Math.max(.1,Math.round(Math.abs(h)/(24*30.4375)*10)/10);unit='months'}else{amount=Math.max(.1,Math.round(Math.abs(h)/(24*365.25)*10)/10);unit='years'}}$('dueAmount').value=amount;$('dueUnit').value=unit}setDeadlineMode(deadlineMode);$('taskBackdrop').classList.add('open');setTimeout(()=>$('taskName').focus(),30)}
@@ -749,7 +782,7 @@ $('sortSelect').addEventListener('change',renderList);$('statusSelect').addEvent
 function syncRecurringFields(){const f=$('recurringFrequency').value;$('recurringWeekdaysField').classList.add('hidden');$('recurringMonthDayField').classList.toggle('hidden',f!=='monthly');$('recurringIntervalField').classList.toggle('hidden',f!=='interval')}
 function openRecurring(id=null){editingRecurringId=id;const r=id===null?null:recurringTasks.find(x=>x.id===String(id));$('recurringModalTitle').textContent=r?'Edit recurring routine':'New recurring routine';$('saveRecurringBtn').textContent=r?'Save changes':'Save routine';$('deleteRecurringBtn').classList.toggle('hidden',!r);$('recurringName').value=r?.name||'';$('recurringCategory').innerHTML=categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');$('recurringCategory').value=r?.category||((activeCategory!=='all'&&categories.some(c=>c.name===activeCategory))?activeCategory:categories[0].name);$('recurringDuration').value=r?.duration||15;$('recurringDifficulty').value=String(r?.difficulty??5);$('recurringFrequency').value=r?.frequency||'daily';$('recurringMonthDay').value=String(r?.monthDay||1);$('recurringInterval').value=String(r?.interval||2);$('recurringStartDate').value=r?.startDate||localDateKey();const weekdays=r?.weekdays||[1,2,3,4,5];$('recurringWeekdays').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=weekdays.includes(Number(cb.value)));syncRecurringFields();$('recurringBackdrop').classList.add('open');setTimeout(()=>$('recurringName').focus(),25)}
 function closeRecurring(){ $('recurringBackdrop').classList.remove('open') }
-$('addRecurringBtn').addEventListener('click',()=>openRecurring());$('recurringFrequency').addEventListener('change',syncRecurringFields);document.querySelectorAll('[data-close-recurring]').forEach(b=>b.addEventListener('click',closeRecurring));$('recurringBackdrop').addEventListener('click',e=>{if(e.target===$('recurringBackdrop'))closeRecurring()});$('recurringForm').addEventListener('submit',e=>{e.preventDefault();const name=$('recurringName').value.trim();if(!name){toast('Give the routine a name.');return}const frequency=$('recurringFrequency').value;const weekdays=[...$('recurringWeekdays').querySelectorAll('input:checked')].map(cb=>Number(cb.value));const startDate=$('recurringStartDate').value;if(!startDate){toast('Choose a start date.');return}const existing=recurringTasks.find(r=>r.id===editingRecurringId);const routine=normalizeRecurring({id:editingRecurringId||('routine-'+uid()),name,category:$('recurringCategory').value,duration:clamp(Number($('recurringDuration').value)||15,1,100000),difficulty:clamp(Number($('recurringDifficulty').value)||5,1,10),frequency,weekdays,monthDay:clamp(Number($('recurringMonthDay').value)||1,1,31),interval:clamp(Number($('recurringInterval').value)||2,2,365),startDate,completedDates:existing?.completedDates||{},timeSpentSeconds:existing?.timeSpentSeconds||0});if(existing)recurringTasks=recurringTasks.map(r=>r.id===existing.id?routine:r);else recurringTasks.push(routine);save();renderRecurring();closeRecurring();toast(existing?'Routine updated.':'Recurring routine created.');editingRecurringId=null});$('deleteRecurringBtn').addEventListener('click',()=>{if(!editingRecurringId)return;const r=recurringTasks.find(x=>x.id===editingRecurringId);if(!r)return;if(confirm(`Delete recurring routine “${r.name}”?`)){recurringTasks=recurringTasks.filter(x=>x.id!==editingRecurringId);save();renderRecurring();closeRecurring();toast('Routine deleted.')}editingRecurringId=null});
+$('addRecurringBtn').addEventListener('click',()=>openRecurring());$('recurringFrequency').addEventListener('change',syncRecurringFields);document.querySelectorAll('[data-close-recurring]').forEach(b=>b.addEventListener('click',closeRecurring));$('recurringBackdrop').addEventListener('click',e=>{if(e.target===$('recurringBackdrop'))closeRecurring()});$('recurringForm').addEventListener('submit',e=>{e.preventDefault();const name=$('recurringName').value.trim();if(!name){toast('Give the routine a name.');return}const frequency=$('recurringFrequency').value;const weekdays=[...$('recurringWeekdays').querySelectorAll('input:checked')].map(cb=>Number(cb.value));const startDate=$('recurringStartDate').value;if(!startDate){toast('Choose a start date.');return}const existing=recurringTasks.find(r=>r.id===editingRecurringId);const routine=normalizeRecurring({id:editingRecurringId||('routine-'+uid()),name,category:$('recurringCategory').value,duration:clamp(Number($('recurringDuration').value)||15,1,100000),difficulty:clamp(Number($('recurringDifficulty').value)||5,1,10),frequency,weekdays,monthDay:clamp(Number($('recurringMonthDay').value)||1,1,31),interval:clamp(Number($('recurringInterval').value)||2,2,365),startDate,completedDates:existing?.completedDates||{},timeSpentSeconds:existing?.timeSpentSeconds||0});if(existing)recurringTasks=recurringTasks.map(r=>r.id===existing.id?routine:r);else recurringTasks.push(routine);save();render();closeRecurring();toast(existing?'Routine updated.':'Recurring routine created.');editingRecurringId=null});$('deleteRecurringBtn').addEventListener('click',()=>{if(!editingRecurringId)return;const r=recurringTasks.find(x=>x.id===editingRecurringId);if(!r)return;if(confirm(`Delete recurring routine “${r.name}”?`)){recurringTasks=recurringTasks.filter(x=>x.id!==editingRecurringId);save();render();closeRecurring();toast('Routine deleted.')}editingRecurringId=null});
 function renderTimerTaskOptions(){const sel=$('timerTask');if(!sel)return;const old=timerTaskId;const openTasks=tasks.filter(t=>!t.done);const openRoutines=recurringTasks.filter(r=>scheduledOn(r,new Date())&&!r.completedDates?.[routineCompletionKey(r,new Date())]);sel.innerHTML='<option value="">No task selected</option>'+ (openTasks.length?'<optgroup label="Tasks">'+openTasks.map(t=>`<option value="task:${esc(t.id)}">${esc(t.name)}</option>`).join('')+'</optgroup>':'')+(openRoutines.length?'<optgroup label="Recurring routines">'+openRoutines.map(r=>`<option value="routine:${esc(r.id)}">↻ ${esc(r.name)}</option>`).join('')+'</optgroup>':'');if((old.startsWith('routine:')&&openRoutines.some(r=>String(r.id)===old.slice(8)))||(!old.startsWith('routine:')&&openTasks.some(t=>String(t.id)===old.replace(/^task:/,'')))){timerTaskId=old.startsWith('routine:')?old:'task:'+old;sel.value=timerTaskId}else{timerTaskId='';sel.value=''}}
 function selectedTimerTarget(){if(timerTaskId.startsWith('routine:'))return recurringTasks.find(r=>String(r.id)===timerTaskId.slice(8))||null;const id=timerTaskId.replace(/^task:/,'');return tasks.find(t=>String(t.id)===id&&!t.done)||null}
 function selectedTimerTargetName(){return selectedTimerTarget()?.name||'your work'}
@@ -1240,7 +1273,7 @@ setInterval(()=>applyTheme(true),60000);
 applyTheme(false);
 // ===================== SHELL / VIEWS =====================
 const VIEW_KEY='orbit_view_v1';
-function showView(name){if(!['overview','map','streaks'].includes(name))name='overview';
+function showView(name){if(!['overview','map','streaks'].includes(name))name='overview';document.documentElement.dataset.view=name;window.dispatchEvent(new Event('orbit-view'));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.dataset.view===name));
  document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  try{localStorage.setItem(VIEW_KEY,name)}catch(e){}
@@ -1271,80 +1304,107 @@ $('timerCollapse').addEventListener('click',()=>setDock(!$('dock').classList.con
 {const d=localStorage.getItem(DOCK_KEY);setDock(d===null?innerWidth<760:d==='1')}
 
 // ===================== 3D PRIORITY MAP =====================
+// Performance notes: the camera is animated here in JS (no CSS transitions on the board, which made it trail the cursor),
+// and task chips only re-face the camera a few times a second while it moves (re-facing ~500 elements every frame froze the page).
 const MAP_KEY='orbit_map_view_v2';
 const CAM_HOME={rx:44,rz:-12};const ZOOM_MIN=.5,ZOOM_MAX=5;
 const cam={on:true,rx:CAM_HOME.rx,rz:CAM_HOME.rz,tx:0,ty:0,zoom:1,px:0,py:0};
 try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m){cam.on=m.on!==false;cam.rx=clamp(Number.isFinite(+m.rx)?+m.rx:CAM_HOME.rx,0,80);cam.rz=Number.isFinite(+m.rz)?+m.rz:CAM_HOME.rz;cam.zoom=clamp(+m.zoom||1,ZOOM_MIN,ZOOM_MAX);cam.px=+m.px||0;cam.py=+m.py||0}else if(innerWidth<760)cam.on=false}catch(e){}
-// Height = estimated time, on a log scale so a 40-hour task doesn't dwarf a 20-minute one.
 const DEPTH_REF_MIN=1440;
 function durationDepth(t,mini=false){const m=clamp(Number(t.duration)||30,1,100000);const k=Math.min(1.12,Math.log1p(m)/Math.log1p(DEPTH_REF_MIN));return Math.round((mini?4:12)+k*(mini?36:190))}
 function clampPan(){const st=$('matrixStage');const w=st.clientWidth,h=st.clientHeight;const lim=Math.max(0,cam.zoom-.4);cam.px=clamp(cam.px,-w*lim,w*lim);cam.py=clamp(cam.py,-h*lim,h*lim)}
-function applyCam(){const st=$('matrixStage'),m=$('matrix');st.classList.toggle('is-3d',cam.on);st.classList.toggle('zoomed',cam.zoom>1.02||Math.abs(cam.px)+Math.abs(cam.py)>2);
- const rx=cam.on?cam.rx+cam.ty:0,rz=cam.on?cam.rz+cam.tx:0;
- m.style.setProperty('--rx',rx.toFixed(2)+'deg');m.style.setProperty('--rz',rz.toFixed(2)+'deg');
- m.style.setProperty('--zoom',cam.zoom.toFixed(4));m.style.setProperty('--px',cam.px.toFixed(1)+'px');m.style.setProperty('--py',cam.py.toFixed(1)+'px');
- // chips grow a little as you zoom (so you can read them) but not as fast as the board (so they don't swamp it)
- m.style.setProperty('--chip',Math.pow(cam.zoom,-.55).toFixed(4));
+// rendered (smoothed) camera; `cam` is the target
+const view={rx:cam.rx,rz:cam.rz,tx:0,ty:0,zoom:cam.zoom,px:cam.px,py:cam.py,k3:cam.on?1:0};
+let camRaf=null,camLast=0,camDragging=false,lastFace=0,faceTimer=null;const written={};
+function writeVar(m,k,v){if(written[k]!==v){written[k]=v;m.style.setProperty(k,v)}}
+// Chips turn to face you once the camera has stopped, eased over ~220ms (only while nothing else is moving).
+const faced={rx:0,rz:0};let faceRaf=null;
+function faceChips(){cancelAnimationFrame(faceRaf);const m=$('matrix');const to={rx:(view.rx+view.ty)*view.k3,rz:(view.rz+view.tx)*view.k3};const from={...faced};
+ if(Math.abs(to.rx-from.rx)<.3&&Math.abs(to.rz-from.rz)<.3)return;
+ if(reduceMotion||Math.abs(to.rz-from.rz)>150){faced.rx=to.rx;faced.rz=to.rz;writeVar(m,'--brx',to.rx.toFixed(1)+'deg');writeVar(m,'--brz',to.rz.toFixed(1)+'deg');return}
+ const t0=performance.now();const step=now=>{if(camRaf){faceRaf=null;return}const p=Math.min(1,(now-t0)/220),e=1-Math.pow(1-p,3);
+  faced.rx=from.rx+(to.rx-from.rx)*e;faced.rz=from.rz+(to.rz-from.rz)*e;writeVar(m,'--brx',faced.rx.toFixed(1)+'deg');writeVar(m,'--brz',faced.rz.toFixed(1)+'deg');
+  if(p<1)faceRaf=requestAnimationFrame(step);else faceRaf=null};faceRaf=requestAnimationFrame(step);lastFace=performance.now()}
+// The board's transform is written directly (one property on one element) so moving the camera doesn't make the
+// browser re-check every chip's style; CSS variables are only refreshed when the camera settles (the 3D launch animation reads them).
+let camVarsTimer=null;
+function syncCamVars(){const m=$('matrix');const rx=(view.rx+view.ty)*view.k3,rz=(view.rz+view.tx)*view.k3;writeVar(m,'--rx',rx.toFixed(2)+'deg');writeVar(m,'--rz',rz.toFixed(2)+'deg')}
+function renderCam(now){const m=$('matrix');const rx=(view.rx+view.ty)*view.k3,rz=(view.rz+view.tx)*view.k3;
+ const tf=`translate3d(${view.px.toFixed(1)}px,${view.py.toFixed(1)}px,0) scale(${(view.zoom*(1-.16*view.k3)).toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+ if(written.tf!==tf){written.tf=tf;m.style.transform=tf}
+ writeVar(m,'--chip',Math.pow(view.zoom,-.55).toFixed(2));
+ clearTimeout(camVarsTimer);camVarsTimer=setTimeout(syncCamVars,150);
+ // re-face chips at most ~4x/second while moving, and once more when the camera settles
+}
+function camStep(now){const dt=Math.min(.05,(now-(camLast||now))/1000);camLast=now;
+ const a=camDragging?1:1-Math.exp(-dt/.085),ak=1-Math.exp(-dt/.3);let moving=false;
+ for(const k of ['rx','rz','zoom','px','py','tx','ty']){const d=cam[k]-view[k];if(Math.abs(d)>(k==='zoom'?.0005:.01)){view[k]+=d*a;moving=true}else view[k]=cam[k]}
+ const tk=cam.on?1:0,dk=tk-view.k3;if(Math.abs(dk)>.001){view.k3+=dk*ak;moving=true}else view.k3=tk;
+ renderCam(now);camRaf=moving?requestAnimationFrame(camStep):null;if(!moving){camLast=0;clearTimeout(faceTimer);faceTimer=setTimeout(faceChips,60)}}
+function kickCam(){if(!camRaf){camLast=0;camRaf=requestAnimationFrame(camStep)}}
+let uiCache='';
+function updateCamUI(){const key=[cam.on,Math.round(cam.zoom*100)].join('|');if(key===uiCache)return;uiCache=key;
+ const st=$('matrixStage');st.classList.toggle('is-3d',cam.on);
  $('map3dBtn').setAttribute('aria-pressed',String(cam.on));$('map3dBtn').textContent=cam.on?'3D on':'3D off';
  $('zoomLevel').textContent=Math.round(cam.zoom*100)+'%';$('zoomOut').disabled=cam.zoom<=ZOOM_MIN+.001;$('zoomIn').disabled=cam.zoom>=ZOOM_MAX-.001;
- $('mapHint').innerHTML=cam.on?'<b>Scroll</b> to zoom · <b>drag</b> to spin · <b>right-drag</b> or <b>shift-drag</b> to pan · double-click to reset · height = time needed':'<b>Scroll</b> to zoom · <b>drag</b> to pan · double-click to reset · turn on 3D to see task length as height'}
+ $('mapHint').innerHTML=cam.on?'<b>Click</b> a task to find it in the queue · <b>right-click</b> to edit · <b>scroll</b> to zoom · <b>drag</b> to spin · <b>right-drag</b> to pan':'<b>Click</b> a task to find it in the queue · <b>right-click</b> to edit · <b>scroll</b> to zoom · <b>drag</b> to pan'}
+function applyCam(){const st=$('matrixStage');st.classList.toggle('zoomed',cam.zoom>1.02||Math.abs(cam.px)+Math.abs(cam.py)>2);updateCamUI();kickCam()}
 function saveCam(){try{localStorage.setItem(MAP_KEY,JSON.stringify({on:cam.on,rx:cam.rx,rz:cam.rz,zoom:cam.zoom,px:cam.px,py:cam.py}))}catch(e){}}
-// Zoom so the point under (clientX, clientY) stays put.
 function zoomAt(factor,clientX,clientY){const st=$('matrixStage');const r=st.getBoundingClientRect();
  const cx=(clientX??r.left+r.width/2)-(r.left+r.width/2),cy=(clientY??r.top+r.height/2)-(r.top+r.height/2);
  const z=clamp(cam.zoom*factor,ZOOM_MIN,ZOOM_MAX),k=z/cam.zoom;if(k===1)return;
  cam.px=cx-(cx-cam.px)*k;cam.py=cy-(cy-cam.py)*k;cam.zoom=z;clampPan();applyCam();clearTimeout(zoomAt._s);zoomAt._s=setTimeout(saveCam,300)}
-function resetCam(){cam.rx=CAM_HOME.rx;cam.rz=CAM_HOME.rz;cam.tx=cam.ty=0;cam.zoom=1;cam.px=cam.py=0;applyCam();saveCam()}
+function resetCam(){cam.rx=CAM_HOME.rx;cam.rz=CAM_HOME.rz+360*Math.round((cam.rz-CAM_HOME.rz)/360);cam.tx=cam.ty=0;cam.zoom=1;cam.px=cam.py=0;applyCam();saveCam()}
 function setMap3d(on){if(on===cam.on)return;const st=$('matrixStage');cam.tx=cam.ty=0;cam.zoom=1;cam.px=cam.py=0;
- if(reduceMotion){cam.on=on;applyCam();saveCam();return}
+ if(reduceMotion){cam.on=on;Object.assign(view,{zoom:1,px:0,py:0,tx:0,ty:0,k3:on?1:0});applyCam();saveCam();return}
  st.classList.remove('launching','landing');void st.offsetWidth;
  document.body.classList.add('map-spotlight');
- [...st.querySelectorAll('.point,.point-stem,.point-shadow')].forEach(n=>{const i=Number(n.dataset.i)||0;n.style.transitionDelay=(on?220+i*45:i*20)+'ms'});
- st.classList.add(on?'launching':'landing');cam.on=on;applyCam();saveCam();
- clearTimeout(setMap3d._t);setMap3d._t=setTimeout(()=>{st.classList.remove('launching','landing');document.body.classList.remove('map-spotlight');st.querySelectorAll('.point,.point-stem,.point-shadow').forEach(n=>n.style.transitionDelay='')},on?1500:900)}
+ [...st.querySelectorAll('.point,.point-shadow')].forEach(n=>{const i=Number(n.dataset.i)||0;n.style.transitionDelay=(on?220+Math.min(i,40)*35:Math.min(i,40)*15)+'ms'});
+ cam.on=on;Object.assign(view,{zoom:1,px:0,py:0});{const m=$('matrix');writeVar(m,'--rx',(on?cam.rx:0).toFixed(2)+'deg');writeVar(m,'--rz',(on?cam.rz:0).toFixed(2)+'deg')}st.classList.add(on?'launching':'landing');applyCam();saveCam();
+ clearTimeout(setMap3d._t);setMap3d._t=setTimeout(()=>{st.classList.remove('launching','landing');document.body.classList.remove('map-spotlight');st.querySelectorAll('.point,.point-shadow').forEach(n=>n.style.transitionDelay='')},on?1700:900)}
 $('map3dBtn').addEventListener('click',()=>setMap3d(!cam.on));
 $('mapResetBtn').addEventListener('click',resetCam);
 $('zoomIn').addEventListener('click',()=>zoomAt(1.35));$('zoomOut').addEventListener('click',()=>zoomAt(1/1.35));$('zoomLevel').addEventListener('click',resetCam);
-(()=>{const st=$('matrixStage');const ptrs=new Map();let g=null; // g = current gesture
+(()=>{const st=$('matrixStage');const ptrs=new Map();let g=null;
  const isUi=t=>t.closest('.point,.zoom-ctl');
  function begin(){const list=[...ptrs.values()];
   if(list.length>=2){const [a,b]=list;g={mode:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,zoom:cam.zoom,px:cam.px,py:cam.py,rz:cam.rz,ang:Math.atan2(b.y-a.y,b.x-a.x)}}
   else if(list.length===1){const p=list[0];g={mode:p.pan?'pan':'rotate',x:p.x,y:p.y,rx:cam.rx,rz:cam.rz,px:cam.px,py:cam.py}}
-  else g=null;st.classList.toggle('dragging',!!g)}
+  else g=null;
+  camDragging=!!g&&g.mode!=='pinch';st.classList.toggle('dragging',!!g);document.body.classList.toggle('map-busy',!!g)}
  function move(e){const p=ptrs.get(e.pointerId);if(!p)return;e.preventDefault();p.x=e.clientX;p.y=e.clientY;if(!g)return;
   if(g.mode==='pinch'){const [a,b]=[...ptrs.values()];if(!b)return;const d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
    cam.zoom=g.zoom;cam.px=g.px+(mx-g.mx);cam.py=g.py+(my-g.my);zoomAt(d/g.d,mx,my);
    if(cam.on){cam.rz=g.rz-(Math.atan2(b.y-a.y,b.x-a.x)-g.ang)*180/Math.PI;applyCam()}return}
   const dx=p.x-g.x,dy=p.y-g.y;
   if(g.mode==='pan'){cam.px=g.px+dx;cam.py=g.py+dy;clampPan();applyCam();return}
-  // Grab-the-board feel: drag right spins the near edge right; drag down tips the board toward you.
   cam.rz=g.rz-dx*.3;cam.rx=clamp(g.rx-dy*.25,0,80);applyCam()}
  function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);try{st.releasePointerCapture(e.pointerId)}catch(_){}
   if(!ptrs.size){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);saveCam()}
-  begin()}
+  begin();kickCam()}
  st.addEventListener('pointerdown',e=>{if(isUi(e.target))return;
   const pan=!cam.on||e.button===2||e.button===1||e.shiftKey;if(e.pointerType==='mouse'&&![0,1,2].includes(e.button))return;
-  e.preventDefault();cam.tx=cam.ty=0;st.classList.remove('tracking');
+  e.preventDefault();cam.tx=cam.ty=0;view.tx=view.ty=0;
   if(!ptrs.size){window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,pan});try{st.setPointerCapture(e.pointerId)}catch(_){}begin()});
  st.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))up(e)});
  window.addEventListener('blur',()=>{[...ptrs.keys()].forEach(id=>up({pointerId:id}))});
  st.addEventListener('contextmenu',e=>e.preventDefault());
  st.addEventListener('dragstart',e=>e.preventDefault());
- st.addEventListener('wheel',e=>{e.preventDefault();
+ let wheelBusy=null;
+ st.addEventListener('wheel',e=>{e.preventDefault();document.body.classList.add('map-busy');clearTimeout(wheelBusy);wheelBusy=setTimeout(()=>document.body.classList.remove('map-busy'),400);
   const unit=e.deltaMode===1?32:e.deltaMode===2?st.clientHeight:1;
-  if(e.ctrlKey){zoomAt(Math.exp(-e.deltaY*unit*.01),e.clientX,e.clientY);return}        // trackpad pinch
+  if(e.ctrlKey){zoomAt(Math.exp(-e.deltaY*unit*.01),e.clientX,e.clientY);return}
   if(e.shiftKey&&!e.ctrlKey){cam.px-=(e.deltaY||e.deltaX)*unit;clampPan();applyCam();return}
-  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&e.deltaMode===0){cam.px-=e.deltaX;clampPan();applyCam();return} // trackpad sideways swipe pans
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&e.deltaMode===0){cam.px-=e.deltaX;clampPan();applyCam();return}
   zoomAt(Math.exp(-e.deltaY*unit*.0018),e.clientX,e.clientY)},{passive:false});
- st.addEventListener('pointermove',e=>{if(!cam.on||ptrs.size||reduceMotion||e.pointerType!=='mouse')return;const r=st.getBoundingClientRect();cam.tx=-((e.clientX-r.left)/r.width-.5)*6;cam.ty=-((e.clientY-r.top)/r.height-.5)*5;st.classList.add('tracking');applyCam()});
- st.addEventListener('pointerleave',()=>{if(ptrs.size)return;cam.tx=cam.ty=0;st.classList.remove('tracking');applyCam()});
+ // (no hover parallax: the board only moves when you move it, so it never feels shaky)
  st.addEventListener('dblclick',e=>{if(isUi(e.target))return;resetCam()});
  st.addEventListener('keydown',e=>{if(e.target!==st)return;const k=e.key;if(k==='+'||k==='='){zoomAt(1.25);e.preventDefault()}else if(k==='-'||k==='_'){zoomAt(.8);e.preventDefault()}else if(k==='0'){resetCam();e.preventDefault()}
   else if(k.startsWith('Arrow')){const s=40;if(e.shiftKey||!cam.on){cam.px+=k==='ArrowLeft'?s:k==='ArrowRight'?-s:0;cam.py+=k==='ArrowUp'?s:k==='ArrowDown'?-s:0;clampPan()}else{cam.rz+=k==='ArrowLeft'?8:k==='ArrowRight'?-8:0;cam.rx=clamp(cam.rx+(k==='ArrowUp'?4:k==='ArrowDown'?-4:0),0,80)}applyCam();saveCam();e.preventDefault()}});
  addEventListener('resize',()=>{clampPan();applyCam()});
 })();
-applyCam();
+applyCam();renderCam(performance.now());faceChips();
 
 // ===================== ROUTINES ON THE MAP =====================
 // Today's routines appear as round ↻ markers: left/right by how long is left in their period
@@ -1352,23 +1412,83 @@ applyCam();
 const ROUTINE_MAP_KEY='orbit_map_routines_v1';
 let showRoutinesOnMap=(()=>{try{return localStorage.getItem(ROUTINE_MAP_KEY)!=='0'}catch(e){return true}})();
 function routinePeriodEnd(r,now=new Date()){const d=new Date(now);if(r.frequency==='weekly')d.setDate(d.getDate()+(6-d.getDay()));d.setHours(23,59,0,0);return d}
+function routineMapInfo(r,now=new Date()){
+ if(scheduledOn(r,now)){const done=!!r.completedDates?.[routineCompletionKey(r,now)];return{due:routinePeriodEnd(r,now),done,today:true}}
+ const next=nextRoutineDate(r);if(!next)return null;const d=new Date(next);d.setHours(23,59,0,0);return{due:d,done:false,today:false}}
 function renderRoutinePoints(el,focus,startIndex){
  $('showRoutinesBtn').setAttribute('aria-pressed',String(showRoutinesOnMap));
  const lg=$('legend');if(lg&&!lg.querySelector('.lg-routine'))lg.insertAdjacentHTML('beforeend','<span class="lg-routine"><i style="border-radius:50%;background:transparent;border:1.5px dashed var(--muted)"></i>↻ Routine</span>');
- if(!showRoutinesOnMap)return;const now=new Date();
- recurringTasks.filter(r=>scheduledOn(r,now)).forEach((r,k)=>{
-  const done=!!r.completedDates?.[routineCompletionKey(r,now)];if(done&&!showDone)return;
-  const pseudo={deadline:routinePeriodEnd(r,now).toISOString(),difficulty:r.difficulty,duration:r.duration};
-  const p=pointPosition(pseudo);const mini=focus&&!categoryMatches({category:r.category},activeCategory);const depth=durationDepth(pseudo,mini);const i=startIndex+k;const col=catColor(r.category);
-  const dot=document.createElement('button');dot.type='button';dot.className='point routine-point'+(mini?' mini':'')+(done?' done':'');
+ if(!showRoutinesOnMap)return;const now=new Date();let k=0;
+ for(const r of recurringTasks){const info=routineMapInfo(r,now);if(!info)continue;const done=info.done;if(done&&!showDone)continue;
+  const pseudo={deadline:info.due.toISOString(),difficulty:r.difficulty,duration:r.duration};
+  const p=pointPosition(pseudo);const mini=focus&&!categoryMatches({category:r.category},activeCategory);const depth=durationDepth(pseudo,mini);const i=startIndex+(k++);const col=catColor(r.category);
+  const dot=document.createElement('button');dot.type='button';dot.className='point routine-point'+(mini?' mini':'')+(done?' done':'')+(info.today?'':' upcoming');
+  if(queueQuery&&!routineMatchesQuery(r))dot.classList.add('search-miss');
   dot.style.left=p.x+'%';dot.style.top=p.y+'%';dot.style.setProperty('--cat',col);dot.style.setProperty('--depth',depth+'px');dot.dataset.i=i;
-  const left=hoursLeft(pseudo);const when=r.frequency==='weekly'?'this week':'today';
-  dot.title=`↻ ${r.name} · ${r.duration} min · ${Number(r.difficulty).toFixed(1)}/10 difficulty · ${done?'done':'due '+when}`;dot.setAttribute('aria-label',`Routine ${r.name}, ${done?'done':'due '+when}, difficulty ${Number(r.difficulty).toFixed(1)}`);
+  const when=info.today?(r.frequency==='weekly'?'due this week':'due today'):`next on ${info.due.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}`;
+  dot.title=`↻ ${r.name} · ${r.duration} min · ${Number(r.difficulty).toFixed(1)}/10 difficulty · ${done?'done':when}\nClick: find in queue · Right-click: edit`;dot.setAttribute('aria-label',`Routine ${r.name}, ${done?'done':when}, difficulty ${Number(r.difficulty).toFixed(1)}`);
   if(!mini){dot.textContent=done?'✓':'↻';if(showLabels){const l=document.createElement('span');l.className='point-label';l.textContent=r.name;dot.appendChild(l)}
-   for(const cls of ['point-shadow','point-stem']){const n=document.createElement('span');n.className=cls+' routine-point';n.style.left=p.x+'%';n.style.top=p.y+'%';n.style.setProperty('--depth',depth+'px');n.style.setProperty('--cat',col);n.dataset.i=i;el.appendChild(n)}}
-  dot.addEventListener('click',()=>{if(mini){activeCategory=r.category;render()}else openRecurring(r.id)});el.appendChild(dot)})}
+   const n=document.createElement('span');n.className='point-shadow routine-point';n.style.left=p.x+'%';n.style.top=p.y+'%';n.style.setProperty('--cat',col);n.dataset.i=i;$('matrixFloor').appendChild(n)}
+  dot.addEventListener('click',()=>{if(info.today)revealInQueue(r.id,'routine');else toast(`↻ ${r.name} is ${when}. Right-click to edit it.`)});
+  dot.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();openRecurring(r.id)});
+  el.appendChild(dot)}}
 $('showRoutinesBtn').addEventListener('click',()=>{showRoutinesOnMap=!showRoutinesOnMap;try{localStorage.setItem(ROUTINE_MAP_KEY,showRoutinesOnMap?'1':'0')}catch(e){}renderMatrix()});
 
+
+// ===================== QUEUE: SEARCH, FIND-ON-CLICK, ROUTINES =====================
+let queueQuery='';
+const normText=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function queryMatches(hay){const q=normText(queueQuery).split(/\s+/).filter(Boolean);if(!q.length)return true;const h=normText(hay);return q.every(w=>h.includes(w))}
+function taskMatchesQuery(t){return queryMatches([t.name,t.category,t.canvasCourseName,t.canvasGroupName,t.notes].join(' '))}
+function routineMatchesQuery(r){return queryMatches([r.name,r.category,'routine'].join(' '))}
+function setQueueQuery(q){queueQuery=String(q||'').trim();const inp=$('queueSearch');if(inp.value.trim()!==queueQuery)inp.value=queueQuery;$('queueSearchClear').classList.toggle('hidden',!queueQuery);renderList();renderMatrix()}
+let searchDebounce=null;
+$('queueSearch').addEventListener('input',e=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(()=>setQueueQuery(e.target.value),90)});
+$('queueSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();setQueueQuery('');e.target.blur()}else if(e.key==='Enter'){const first=$('taskList').querySelector('[data-row],[data-qroutine-row]');if(first){e.preventDefault();first.querySelector('.complete-btn')?.focus()}}});
+$('queueSearchClear').addEventListener('click',()=>{setQueueQuery('');$('queueSearch').focus()});
+document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]')&&!t.closest('.modal-backdrop:not(.open)'))return;if(document.querySelector('.modal-backdrop.open'))return;
+ e.preventDefault();if(document.documentElement.dataset.view!=='map')showView('map');setTimeout(()=>$('queueSearch').focus(),30)});
+function routineDueToday(r,now=new Date()){return scheduledOn(r,now)}
+function queueRoutineRows(){const now=new Date();const status=$('statusSelect').value;
+ const list=recurringTasks.filter(r=>routineDueToday(r,now)).map(r=>({r,done:!!r.completedDates?.[routineCompletionKey(r,now)]}))
+  .filter(x=>status==='all'||(status==='done'?x.done:!x.done)).filter(x=>activeCategory==='all'||categoryMatches({category:x.r.category},activeCategory)).filter(x=>!queueQuery||routineMatchesQuery(x.r));
+ if(!list.length)return'';
+ const rows=list.map(({r,done})=>`<div class="taskrow routine-row ${done?'done':''} ${selectedRoutineId===r.id?'selected':''}" data-qroutine-row="${esc(r.id)}"><button class="complete-btn" data-qroutine-done="${esc(r.id)}" aria-label="${done?'Mark incomplete':'Mark complete'}: ${esc(r.name)}" aria-pressed="${done}">${done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':''}</button><div><div class="taskname"><span class="routine-glyph">↻</span> ${esc(r.name)}</div><div class="taskmeta"><span class="pill" style="border-color:${catColor(r.category)}66;color:${catColor(r.category)}">${esc(r.category)}</span><span class="pill">${Number(r.difficulty).toFixed(1)} diff.</span><span class="pill">${r.duration}m</span><span class="pill">${r.frequency==='weekly'?'This week':'Today'}</span></div></div><div class="task-actions"><button class="btn small" data-qroutine-edit="${esc(r.id)}" title="Edit routine" aria-label="Edit ${esc(r.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg></button></div></div>`).join('');
+ return `<div class="queue-section">↻ Routines today <span>${list.filter(x=>!x.done).length} left</span></div>${rows}<div class="queue-section">Tasks</div>`}
+let selectedRoutineId=null;
+function revealInQueue(id,kind='task'){
+ const st=$('statusSelect');selectedRoutineId=null;
+ if(kind==='task'){const t=tasks.find(x=>x.id===id);if(!t)return;
+  if(queueQuery&&!taskMatchesQuery(t)){queueQuery='';$('queueSearch').value='';$('queueSearchClear').classList.add('hidden')}
+  if(t.done&&st.value==='open')st.value='all';if(!t.done&&st.value==='done')st.value='open';
+  if(activeCategory!=='all'&&!categoryMatches(t,activeCategory))activeCategory='all';
+  selectedId=t.id;render();flashRow(`[data-row="${t.id}"]`)}
+ else{const r=recurringTasks.find(x=>x.id===String(id));if(!r)return;const done=!!r.completedDates?.[routineCompletionKey(r,new Date())];
+  if(queueQuery&&!routineMatchesQuery(r)){queueQuery='';$('queueSearch').value='';$('queueSearchClear').classList.add('hidden')}
+  if(done&&st.value==='open')st.value='all';if(!done&&st.value==='done')st.value='open';
+  if(activeCategory!=='all'&&!categoryMatches({category:r.category},activeCategory))activeCategory='all';
+  selectedId=null;selectedRoutineId=r.id;render();flashRow(`[data-qroutine-row="${CSS.escape(r.id)}"]`)}}
+function flashRow(sel){const host=$('taskList');const row=host.querySelector(sel);if(!row)return;
+ if(host.scrollHeight>host.clientHeight+2){const hr=host.getBoundingClientRect(),rr=row.getBoundingClientRect();host.scrollTop+=rr.top-hr.top-host.clientHeight/2+rr.height/2}
+ const pr=row.getBoundingClientRect();if(pr.top<70||pr.bottom>innerHeight-110)row.scrollIntoView({block:'center',behavior:reduceMotion?'auto':'smooth'});
+ row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1700);
+ row.querySelector('.complete-btn')?.focus({preventScroll:true})}
+$('taskList').addEventListener('click',e=>{let b;
+ if(b=e.target.closest('[data-qroutine-done]')){e.stopPropagation();const r=recurringTasks.find(x=>x.id===b.dataset.qroutineDone);if(!r)return;const now=new Date();if(!scheduledOn(r,now))return;const key=routineCompletionKey(r,now);r.completedDates=r.completedDates||{};
+  if(r.completedDates[key])delete r.completedDates[key];else{r.completedDates[key]=true;burstAt(b)}selectedRoutineId=r.id;save();render();toast(r.completedDates[key]?(r.frequency==='weekly'?'Routine done for this week.':'Routine done for today.'):'Routine marked incomplete.');return}
+ if(b=e.target.closest('[data-qroutine-edit]')){e.stopPropagation();openRecurring(b.dataset.qroutineEdit);return}
+ if(e.target.closest('[data-clear-search]')){setQueueQuery('');return}
+ if(b=e.target.closest('[data-qroutine-row]')){selectedRoutineId=b.dataset.qroutineRow;selectedId=null;renderList();renderMatrix()}});
+$('taskList').addEventListener('contextmenu',e=>{const row=e.target.closest('[data-row],[data-qroutine-row]');if(!row)return;e.preventDefault();if(row.dataset.row)openTask(Number(row.dataset.row));else openRecurring(row.dataset.qroutineRow)});
+// touch: long-press a map point to edit it (right-click isn't available on touchscreens)
+(()=>{const m=$('matrix');let lp=null,swallow=false;
+ m.addEventListener('pointerdown',e=>{const pt=e.target.closest('.point');if(!pt||e.pointerType==='mouse')return;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;swallow=true;pt.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},550)}});
+ const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+ m.addEventListener('pointerup',cancel);m.addEventListener('pointercancel',cancel);m.addEventListener('contextmenu',e=>{if(e.isTrusted)cancel()},true);
+ m.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});
+ m.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true)})();
+new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(el.classList.contains('modal-backdrop')&&!el.classList.contains('open')&&el.contains(document.activeElement))document.activeElement.blur()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 // ===================== CARD TILT =====================
 (()=>{let cur=null;
  document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduceMotion){if(cur){cur.style.transform='';cur=null}return}const el=e.target.closest('[data-tilt]');if(cur&&cur!==el){cur.style.transform='';cur=null}if(!el)return;cur=el;const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;const k=el.classList.contains('streak-card')?5:8;el.style.transform=`perspective(900px) rotateX(${(-y*k).toFixed(2)}deg) rotateY(${(x*k).toFixed(2)}deg) translateZ(0)`},{passive:true});
@@ -1391,7 +1511,8 @@ function initSpace(){const canvas=$('spaceCanvas'),ctx=canvas.getContext&&canvas
  function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   const n=Math.min(170,Math.floor(w*h/9000));stars=Array.from({length:n},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()*.9+.1,ci:Math.random()<.78?4:Math.floor(Math.random()*4),tw:Math.random()*6.28}))}
  function project(s){const f=1/s.z;return{x:w/2+s.x*w*.55*f*.5+(mouse.x-w/2)*(1-s.z)*-.06,y:h/2+s.y*h*.55*f*.5+(mouse.y-h/2)*(1-s.z)*-.06,f}}
- function draw(t){ctx.clearRect(0,0,w,h);mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;
+ let lastDraw=0;const bgPaused=()=>document.documentElement.dataset.view==='map'||document.body.classList.contains('map-busy');
+ function draw(t){if(running&&t-lastDraw<31&&!bgPaused()){requestAnimationFrame(draw);return}lastDraw=t;ctx.clearRect(0,0,w,h);mouse.x+=(mouse.tx-mouse.x)*.08;mouse.y+=(mouse.ty-mouse.y)*.08;
   const mx=(mouse.x/w-.5)*2,my=(mouse.y/h-.5)*2;if(blobs.length&&(Math.abs(mx-lastMx)>.002||Math.abs(my-lastMy)>.002)){lastMx=mx;lastMy=my;blobs[0].style.transform=`translate3d(${mx*40}px,${my*30}px,0)`;blobs[1].style.transform=`translate3d(${mx*-60}px,${my*40}px,0)`;blobs[2].style.transform=`translate3d(${mx*30}px,${my*-50}px,0)`}
   const pts=[];
   for(const s of stars){if(!reduceMotion){s.z-=.00045;if(s.z<=.08){s.z=1;s.x=(Math.random()-.5)*2;s.y=(Math.random()-.5)*2}}
@@ -1406,10 +1527,10 @@ function initSpace(){const canvas=$('spaceCanvas'),ctx=canvas.getContext&&canvas
   pts.sort((a,b)=>a.d-b.d);const near=pts.slice(0,14);
   for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++){const a=near[i],b=near[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){ctx.strokeStyle=`rgba(${COLORS[1]},${(1-d/120)*.3})`;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
   ripples=ripples.filter(r=>r.a>.02);for(const r of ripples){r.r+=7;r.a*=.955;ctx.strokeStyle=`rgba(${COLORS[3]},${r.a*.5})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.283);ctx.stroke()}
-  if(!reduceMotion&&!document.hidden)requestAnimationFrame(draw);else running=false}
+  if(!reduceMotion&&!document.hidden&&!bgPaused())requestAnimationFrame(draw);else running=false}
  function start(){if(running)return;running=true;requestAnimationFrame(draw)}
  addEventListener('resize',()=>{resize();if(reduceMotion)requestAnimationFrame(draw)});
- window.addEventListener('orbit-motion',()=>reduceMotion?requestAnimationFrame(draw):start());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduceMotion)start()});
+ window.addEventListener('orbit-motion',()=>reduceMotion?requestAnimationFrame(draw):start());window.addEventListener('orbit-view',()=>{if(!reduceMotion&&!bgPaused())start()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduceMotion)start()});
  addEventListener('pointermove',e=>{mouse.tx=e.clientX;mouse.ty=e.clientY;mouse.active=true},{passive:true});
  document.addEventListener('pointerleave',()=>{mouse.active=false});
  addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select,textarea,a,.modal,.matrix-stage,.timer-panel'))return;if(reduceMotion)return;ripples.push({x:e.clientX,y:e.clientY,r:0,a:1})});
