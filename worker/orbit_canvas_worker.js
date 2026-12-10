@@ -3,12 +3,11 @@
 // GET /api/v1/*     → read-only proxy to Eastside Prep's Canvas API.
 // POST /ai/estimate → Workers AI estimates how long assignments take and how hard they are (needs the "AI" binding).
 //                      Callers must send a valid Canvas token, so only real EPS accounts can use the AI quota.
+// Canvas rejects API requests without a User-Agent header (403 "not provided a valid user agent"), so both Canvas calls send one.
 const CANVAS_ORIGIN = "https://eastsideprep.instructure.com";
 const ALLOWED_PATH = /^\/api\/v1\//;
 const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
 const MAX_ITEMS = 12;
-// Canvas rejects API requests without a User-Agent (403 "not provided a valid user agent").
-const USER_AGENT = "ORBIT/1.0 (personal planner; +https://github.com/ESuperCode/orbit)";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -74,7 +73,7 @@ function parseEstimates(result) {
 
 async function canvasTokenIsValid(authorization) {
   try {
-    const r = await fetch(CANVAS_ORIGIN + "/api/v1/users/self", { headers: { Authorization: authorization, Accept: "application/json", "User-Agent": USER_AGENT } });
+    const r = await fetch(CANVAS_ORIGIN + "/api/v1/users/self", { headers: { Authorization: authorization, Accept: "application/json", "User-Agent": "ORBIT/1.0 (+https://github.com/ESuperCode/orbit)" } });
     return r.ok;
   } catch { return false; }
 }
@@ -133,7 +132,7 @@ export default {
     try {
       upstream = await fetch(target.toString(), {
         method: "GET",
-        headers: { Authorization: authorization, Accept: request.headers.get("Accept") || "application/json", "User-Agent": USER_AGENT }
+        headers: { Authorization: authorization, Accept: request.headers.get("Accept") || "application/json", "User-Agent": "ORBIT/1.0 (+https://github.com/ESuperCode/orbit)" }
       });
     } catch {
       return json({ errors: [{ message: "Could not reach Canvas." }] }, 502);
